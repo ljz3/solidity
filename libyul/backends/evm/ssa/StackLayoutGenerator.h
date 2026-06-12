@@ -42,6 +42,13 @@ public:
 		spill::SpillSet spillSet;
 	};
 
+	/// Generates the stack layout for the function graph together with the set of values that
+	/// have to be spilled to memory to realize it. Layout generation and def-site closure are
+	/// iterated to a fixed point of the spill set: the returned layouts stem from a pass that
+	/// planned every shuffle with the complete, final spill knowledge — which is exactly what
+	/// the code transform replays them with, making the replay deterministic. The spill set
+	/// grows monotonically across passes, so the iteration terminates; functions without
+	/// spills converge in a single pass.
 	static Result generate(
 		LivenessAnalysis const& _liveness,
 		CallSites const& _callSites,
@@ -54,7 +61,8 @@ private:
 		LivenessAnalysis const& _liveness,
 		CallSites const& _callSites,
 		ControlFlowGraphs::FunctionGraphID _graphID,
-		bool _spillingAllowed
+		bool _spillingAllowed,
+		spill::SpillSet _initialSpillSet
 	);
 
 	void defineStackIn(SSACFG::BlockId const& _blockId);

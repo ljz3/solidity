@@ -40,6 +40,18 @@ void assertLayoutCompatibility(StackData const& _layout1, StackData const& _layo
 	auto const compatibility = checkLayoutCompatibility(_layout1, _layout2);
 	yulAssert(compatibility.ok(), compatibility.formatErrors());
 }
+
+/// Declares every slot of `_stack` junk whose value does not occur in `_target`. The layout
+/// generator junks the slots that are dead before an operation; since it builds the operation
+/// layout from exactly the live and consumed values, a value is absent from the stored layout if
+/// and only if it is dead - so this reproduces the generator's junk declarations from the layout
+/// alone, keeping the stack views of both passes identical and the shuffle replay deterministic.
+void declareSlotsAbsentFromTargetJunk(Stack<AssemblyCallbacks>& _stack, StackData const& _target)
+{
+	for (StackDepth depth{0}; depth < _stack.size(); ++depth.value)
+		if (_stack.slot(depth).isValue() && !ranges::contains(_target, _stack.slot(depth)))
+			_stack.declareJunk(depth);
+}
 }
 
 void CodeTransform::run
@@ -78,12 +90,6 @@ void CodeTransform::run
 		layouts.push_back(std::move(layout));
 		spillSetsPerCFG.push_back(std::move(spillSet));
 	}
-
-	for (std::size_t functionIndex = 0; functionIndex < numCFGs; ++functionIndex)
-		spillSetsPerCFG[functionIndex].closeUnderReachabilityConstraints(
-			*_controlFlowGraphs.functionGraphs[functionIndex],
-			layouts[functionIndex]
-		);
 
 	// build up global addressing based on the spill sets
 	spill::MemoryAddressing const addressing(_controlFlowGraphs, spillSetsPerCFG);
@@ -251,6 +257,9 @@ void CodeTransform::operator()(SSACFG::BlockId const _blockId)
 	// in the right positions for jumps, and return values are accessible for FunctionReturn.
 	auto const shuffleResult = StackShuffler<AssemblyCallbacks>::shuffle(m_stack, blockLayout->exitIn, &m_spillSet);
 	yulAssert(shuffleResult.status == StackShufflerResult::Status::Admissible);
+	// adopt the exit layout verbatim, mirroring the layout generator's continuation from the
+	// abstract target (canonicalizes leftover values at junk positions)
+	m_stackData = blockLayout->exitIn;
 
 	// handle the block exit
 	std::visit(solidity::util::GenericVisitor{ [this, &_blockId](auto const& exit) { (*this)(_blockId, exit); } }, block.exit);
@@ -273,7 +282,9 @@ void CodeTransform::operator()(InstId _instId, StackData const& _operationInputL
 	// check that the assembly stack height corresponds to the stack size before shuffling
 	yulAssert(static_cast<int>(m_stack.size()) == m_assembly.stackHeight());
 
-	// prepare stack for operation
+	// prepare stack for operation, mirroring the layout generator's junk declarations first so
+	// the shuffle sees the same stack view it was planned against
+	declareSlotsAbsentFromTargetJunk(m_stack, _operationInputLayout);
 	{
 		auto const shuffleResult = StackShuffler<AssemblyCallbacks>::shuffle(m_stack, _operationInputLayout, &m_spillSet);
 		yulAssert(shuffleResult.status == StackShufflerResult::Status::Admissible);
@@ -284,6 +295,9 @@ void CodeTransform::operator()(InstId _instId, StackData const& _operationInputL
 
 	// check that the stack is compatible with the operation input layout
 	assertLayoutCompatibility(m_stack.data(), _operationInputLayout);
+	// adopt the operation layout verbatim, mirroring the layout generator's continuation from
+	// the abstract target (canonicalizes leftover values at junk positions)
+	m_stackData = _operationInputLayout;
 
 	// Assert that we have the inputs of the operation on stack top.
 	yulAssert(m_stack.size() >= _inst.inputs.size());

@@ -89,15 +89,24 @@ StackLayoutGenerator::Result StackLayoutGenerator::generate(
 	bool const _spillingAllowed
 )
 {
-	StackLayoutGenerator generator(_liveness, _callSites, _graphID, _spillingAllowed);
-	return Result{std::move(generator.m_resultLayout), std::move(generator.m_spillSet)};
+	spill::SpillSet spillSet;
+	while (true)
+	{
+		auto const spillCountBefore = spillSet.numSpilled();
+		StackLayoutGenerator generator(_liveness, _callSites, _graphID, _spillingAllowed, std::move(spillSet));
+		spillSet = std::move(generator.m_spillSet);
+		spillSet.closeUnderReachabilityConstraints(_liveness.cfg(), generator.m_resultLayout);
+		if (spillSet.numSpilled() == spillCountBefore)
+			return Result{std::move(generator.m_resultLayout), std::move(spillSet)};
+	}
 }
 
 StackLayoutGenerator::StackLayoutGenerator(
 	LivenessAnalysis const& _liveness,
 	CallSites const& _callSites,
 	ControlFlowGraphs::FunctionGraphID const _graphID,
-	bool const _spillingAllowed
+	bool const _spillingAllowed,
+	spill::SpillSet _initialSpillSet
 ):
 	m_cfg(_liveness.cfg()),
 	m_liveness(_liveness),
@@ -107,7 +116,8 @@ StackLayoutGenerator::StackLayoutGenerator(
 	m_spillingAllowed(_spillingAllowed),
 	m_junkAdmittingBlocksFinder(std::make_unique<JunkAdmittingBlocksFinder>(_liveness.cfg(), _liveness.topologicalSort())),
 	m_inputStackProposalsPerBlock(m_cfg.numBlocks()),
-	m_resultLayout(m_cfg.numBlocks())
+	m_resultLayout(m_cfg.numBlocks()),
+	m_spillSet(std::move(_initialSpillSet))
 {
 	// traverse the cfg layer-wise using Kahn's algorithm:
 	// if a block is visited, the predecessors of that block have already their exit layouts defined
@@ -191,8 +201,11 @@ void StackLayoutGenerator::defineStackIn(SSACFG::BlockId const& _blockId)
 				declareJunk(stack, liveIn);
 			}
 		}
-		// For each candidate stack-in layout (one parent's proposal), reconcile every parent to it,
-		// discovering the spills needed to make each reconciliation realizable
+		// For each candidate stack-in layout (one parent's proposal), reconcile every parent to it
+		// in the exact form in which the code transform will perform the edge shuffles - the raw
+		// parent exit stack toward the phi pre-image of the candidate - discovering the spills
+		// needed to make each reconciliation realizable. Pricing any other formulation here would
+		// select candidates by costs that are never paid.
 		std::vector<std::size_t> cumulativeGas(stackInProposals.size(), 0);
 		std::vector<spill::SpillSet> candidateSpillSets(stackInProposals.size());
 		for (std::size_t i = 0; i < stackInProposals.size(); ++i)
@@ -200,25 +213,15 @@ void StackLayoutGenerator::defineStackIn(SSACFG::BlockId const& _blockId)
 			spill::SpillSet candidateSpillSet = m_spillSet;
 			for (std::size_t j = 0; j < stackInProposals.size(); ++j)
 			{
-				StackShufflerResult result;
-				std::size_t opGas = 0;
-				do
-				{
-					auto proposalCopy = proposals[j];
-					Stack<GasAccumulatingCallbacks> stack(proposalCopy, {.cfg = m_cfg});
-					result = StackShuffler<GasAccumulatingCallbacks>::shuffle(
-						stack, proposals[i], {}, proposals[i].size(), &candidateSpillSet);
-					opGas = stack.callbacks().opGas;
-					if (result.status == StackShufflerResult::Status::StackTooDeep)
-					{
-						yulAssert(result.culprit.isValue() && !result.culprit.isLiteralValue());
-						yulAssert(!candidateSpillSet.isSpilled(result.culprit.value()));
-						candidateSpillSet.add(result.culprit.value());
-					}
-				}
-				while (result.status == StackShufflerResult::Status::StackTooDeep);
+				StackData edgeStack = stackInProposals[j].second;
+				Stack<GasAccumulatingCallbacks> stack(edgeStack, {.cfg = m_cfg});
+				StackShufflerResult const result = StackShuffler<GasAccumulatingCallbacks>::shuffleWithSpillDiscovery(
+					stack,
+					stackPreImage(m_cfg, proposals[i], PhiInverse(m_cfg, stackInProposals[j].first, _blockId)),
+					candidateSpillSet
+				);
 				yulAssert(result.status == StackShufflerResult::Status::Admissible);
-				cumulativeGas[i] += opGas;
+				cumulativeGas[i] += stack.callbacks().opGas;
 			}
 			candidateSpillSets[i] = std::move(candidateSpillSet);
 		}
@@ -237,6 +240,29 @@ void StackLayoutGenerator::defineStackIn(SSACFG::BlockId const& _blockId)
 		m_spillSet = std::move(candidateSpillSets[best]);
 		blockLayout.stackIn = std::move(proposals[best]);
 	}
+
+	// Validate every incoming forward edge in the exact form in which the code transform will
+	// replay it: the parent's exit stack is shuffled toward the phi pre-image of the chosen
+	// stackIn. The reconciliation shuffles above operate on phi-applied, junk-declared proposal
+	// copies, so they do not subsume this; without it, the code transform could face an edge
+	// shuffle that layout generation never planned spills for. (Back edges are validated
+	// separately in `visitBlock`, once the looping block's exit stack is known.)
+	for (auto const& [parentBlockId, parentExitStack]: stackInProposals)
+	{
+		StackData edgeStack = parentExitStack;
+		auto const spillCountBefore = m_spillSet.numSpilled();
+		auto const shuffleResult = shuffleWithSpillDiscovery(
+			edgeStack,
+			stackPreImage(m_cfg, blockLayout.stackIn, PhiInverse(m_cfg, parentBlockId, _blockId)),
+			m_spillSet
+		);
+		yulAssert(shuffleResult.status == StackShufflerResult::Status::Admissible);
+		yulAssert(
+			m_spillingAllowed || m_spillSet.numSpilled() == spillCountBefore,
+			"Stack too deep, but spilling is disabled because the function is part of a recursive call chain."
+		);
+	}
+
 	m_resultLayout[_blockId] = blockLayout;
 }
 
@@ -275,6 +301,10 @@ void StackLayoutGenerator::visitBlock(SSACFG::BlockId const& _blockId)
 			ranges::views::reverse |
 			ranges::views::transform([this](InstId const& _id) { return StackSlot::makeValue(m_cfg, _id); });
 
+		// Slots that are neither live after the operation nor consumed by it are declared junk.
+		// Note for the code transform's replay: as a consequence, a value occurs in the stored
+		// operation layout if and only if it is live after or consumed by the operation, so the
+		// code transform recovers exactly these junk declarations from the layout alone.
 		for (StackType::Depth depth{0}; depth < stack.size(); ++depth.value)
 			if (
 				stack.slot(depth).isValue() &&
@@ -299,6 +329,11 @@ void StackLayoutGenerator::visitBlock(SSACFG::BlockId const& _blockId)
 			auto const shuffleResult = shuffleWithSpillDiscovery(currentStackData, target, m_spillSet);
 			yulAssert(shuffleResult.status == StackShufflerResult::Status::Admissible);
 			yulAssert(m_spillingAllowed || m_spillSet.numSpilled() == spillCountBefore, "Spilling not allowed, stack too deep.");
+			// Continue from the abstract target rather than the realized stack: leftover values at
+			// junk target positions are forgotten on both sides, so the code transform - which
+			// adopts the stored layout after replaying this shuffle - sees identical inputs at
+			// every subsequent shuffle and reproduces this run's traces deterministically.
+			currentStackData = std::move(target);
 		}
 
 		blockLayout.operationIn.push_back(currentStackData);
@@ -355,6 +390,8 @@ void StackLayoutGenerator::visitBlock(SSACFG::BlockId const& _blockId)
 					auto const shuffleResult = shuffleWithSpillDiscovery(currentStackData, target, m_spillSet);
 					yulAssert(shuffleResult.status == StackShufflerResult::Status::Admissible);
 					yulAssert(m_spillingAllowed || m_spillSet.numSpilled() == spillCountBefore, "Spilling not allowed, stack too deep.");
+					// continue from the abstract target, see the operation shuffle above
+					currentStackData = std::move(target);
 				}
 
 				yulAssert(!stack.empty() && stack.top().isValue() && stack.top().value() == _cJump.condition);
@@ -382,6 +419,8 @@ void StackLayoutGenerator::visitBlock(SSACFG::BlockId const& _blockId)
 				auto const shuffleResult = shuffleWithSpillDiscovery(currentStackData, returnStack, m_spillSet);
 				yulAssert(shuffleResult.status == StackShufflerResult::Status::Admissible);
 				yulAssert(m_spillingAllowed || m_spillSet.numSpilled() == spillCountBefore, "Spilling not allowed, stack too deep.");
+				// the return layout is fully concrete, so the realized stack already equals it
+				currentStackData = std::move(returnStack);
 				blockLayout.exitIn = currentStackData;
 			},
 			[&](SSACFG::BasicBlock::Jump const& _jump) {

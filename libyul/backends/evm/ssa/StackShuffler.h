@@ -190,45 +190,7 @@ public:
 		spill::SpillSet const* const _spilledVariables = nullptr
 	)
 	{
-		detail::Target const target(_args, _liveOut, _targetStackSize, _spilledVariables);
-		// If the caller has wired up a spill set, the shuffler can reduce the effective liveOut
-		// size by spilling; otherwise the liveOut must fit into the target up front.
-		if (!_spilledVariables)
-			yulAssert(_liveOut.size() <= target.size, "not enough tail space");
-		{
-			// check that all required values are on stack
-			detail::State const state(_stack.data(), target, _spilledVariables, ReachableStackDepth);
-			for (auto const& liveSlot: _liveOut | ranges::views::keys)
-				yulAssert(
-					!_stack.canBeFreelyGenerated(liveSlot) &&
-					(ranges::contains(_stack.data(), liveSlot) || detail::slotIsSpilled(liveSlot, _spilledVariables))
-				);
-			for (auto const& arg: _args)
-				yulAssert(detail::slotCanBeLoadedOrPushed(arg, _spilledVariables) || ranges::contains(_stack.data(), arg));
-		}
-
-		static std::size_t constexpr maxIterations = 1000;
-		std::size_t i = 0;
-		while (true)
-		{
-			detail::State const state(_stack.data(), target, _spilledVariables, ReachableStackDepth);
-			auto result = shuffleStep(_stack, state);
-			if (result.status == StackShufflerResult::Status::Admissible)
-			{
-				yulAssert(state.admissible());
-				return result;
-			}
-			if (result.status == StackShufflerResult::Status::StackTooDeep)
-				return result;
-			yulAssert(result.status == StackShufflerResult::Status::Continue);
-			++i;
-			if (i == maxIterations)
-			{
-				result.status = StackShufflerResult::Status::MaxIterationsReached;
-				return result;
-			}
-		}
-		yulAssert(false);
+		return shuffleImpl(_stack, _args, _liveOut, _targetStackSize, _spilledVariables, nullptr);
 	}
 
 	[[nodiscard]] static StackShufflerResult shuffle(
@@ -240,7 +202,105 @@ public:
 		return shuffle(_stack, _target, {}, _target.size(), _spilledVariables);
 	}
 
+	/// Like `shuffle`, but resolves stuck states in place: a failure leaf whose culprit is not
+	/// yet spilled adds it to `_spilledVariables` and continues instead of surfacing
+	/// StackTooDeep. By trace stability, this produces exactly the trace that a restart-based
+	/// discovery loop settles on in its final round — without the restarts.
+	[[nodiscard]] static StackShufflerResult shuffleWithSpillDiscovery(
+		Stack<Callback>& _stack,
+		StackData const& _args,
+		StackSlotLiveness const& _liveOut,
+		std::size_t _targetStackSize,
+		spill::SpillSet& _spilledVariables
+	)
+	{
+		return shuffleImpl(_stack, _args, _liveOut, _targetStackSize, &_spilledVariables, &_spilledVariables);
+	}
+
+	[[nodiscard]] static StackShufflerResult shuffleWithSpillDiscovery(
+		Stack<Callback>& _stack,
+		StackData const& _target,
+		spill::SpillSet& _spilledVariables
+	)
+	{
+		return shuffleWithSpillDiscovery(_stack, _target, {}, _target.size(), _spilledVariables);
+	}
+
 private:
+	[[nodiscard]] static StackShufflerResult shuffleImpl(
+		Stack<Callback>& _stack,
+		StackData const& _args,
+		StackSlotLiveness const& _liveOut,
+		std::size_t _targetStackSize,
+		spill::SpillSet const* const _spilledVariables,
+		spill::SpillSet* const _discoveredSpills
+	)
+	{
+		// If the caller has wired up a spill set, the shuffler can reduce the effective liveOut
+		// size by spilling; otherwise the liveOut must fit into the target up front.
+		if (!_spilledVariables)
+			yulAssert(_liveOut.size() <= _targetStackSize, "not enough tail space");
+		{
+			// check that all required values are on stack
+			for (auto const& liveSlot: _liveOut | ranges::views::keys)
+				yulAssert(
+					!_stack.canBeFreelyGenerated(liveSlot) &&
+					(ranges::contains(_stack.data(), liveSlot) || detail::slotIsSpilled(liveSlot, _spilledVariables))
+				);
+			for (auto const& arg: _args)
+				yulAssert(detail::slotCanBeLoadedOrPushed(arg, _spilledVariables) || ranges::contains(_stack.data(), arg));
+		}
+
+		// The step logic evaluates its spill predicates against the run-local set of *active*
+		// spills: the caller's spill set as of entry, plus anything discovered during this run.
+		// Values already spilled at entry are exploited eagerly (poppable, reloadable, exempt
+		// from tail requirements); a failure leaf whose culprit is not yet active spills it in
+		// place (discovery mode) or surfaces StackTooDeep (fixed-set mode). Since the active set
+		// only ever reflects knowledge available up to this point, the trace is independent of
+		// values spilled *after* this shuffle ran — which is what allows a later rerun against
+		// the grown set (with this run's entry set as its watermark) to replay it exactly.
+		spill::SpillSet activeSpills;
+		if (_spilledVariables)
+			activeSpills = *_spilledVariables;
+
+		static std::size_t constexpr maxIterations = 1000;
+		std::size_t i = 0;
+		while (true)
+		{
+			detail::Target const target(_args, _liveOut, _targetStackSize, &activeSpills);
+			detail::State const state(_stack.data(), target, &activeSpills, ReachableStackDepth);
+			auto result = shuffleStep(_stack, state);
+			if (result.status == StackShufflerResult::Status::Admissible)
+			{
+				yulAssert(state.admissible());
+				return result;
+			}
+			if (result.status == StackShufflerResult::Status::StackTooDeep)
+			{
+				// failure leaf: an unspilled culprit is spilled right here and recovered from in
+				// discovery mode; with a fixed spill set the failure is surfaced to the caller
+				yulAssert(
+					!detail::slotIsSpilled(result.culprit, &activeSpills),
+					"stuck on an already active spill - the shuffle step should have recovered"
+				);
+				if (!_discoveredSpills)
+					return result;
+				yulAssert(result.culprit.isValue() && !result.culprit.isLiteralValue());
+				_discoveredSpills->add(result.culprit.value());
+				activeSpills.add(result.culprit.value());
+				result.status = StackShufflerResult::Status::Continue;
+			}
+			yulAssert(result.status == StackShufflerResult::Status::Continue);
+			++i;
+			if (i == maxIterations)
+			{
+				result.status = StackShufflerResult::Status::MaxIterationsReached;
+				return result;
+			}
+		}
+		yulAssert(false);
+	}
+
 	struct ShuffleHelperResult
 	{
 		enum class Status { NoAction, StackModified, StackTooDeep };
@@ -256,7 +316,9 @@ private:
 		{
 			if (shrinkStack(_stack, _state))
 				return {StackShufflerResult::Status::Continue};
-			// couldn't shrink to required size, need to spill to memory or increase target size
+			// couldn't shrink to required size, need to spill to memory or increase target size;
+			// shrinking can always chop a junk, literal or activated-spill top, so a failure
+			// leaves a plain value on top — the canonical slot to spill
 			return {StackShufflerResult::Status::StackTooDeep, _stack.top()};
 		}
 		yulAssert(_stack.size() <= _state.target().size, "I1 violated: Stack size too large");
@@ -369,9 +431,11 @@ private:
 		// dup up the deepest slot that is required in args (or compress if unreachable)
 		for (StackOffset offset: _state.stackRange())
 		{
-			// if we need the slot in args and there's no slot of the same kind further up
+			// if we need the slot in args and there's no slot of the same kind further up;
+			// activated spills are exempt — they can be reloaded when their position is filled
 			if (
 				_state.requiredInArgs(_stack[offset]) &&
+				!_state.slotIsSpilled(_stack[offset]) &&
 				ranges::find(ranges::begin(_stack) + static_cast<std::ptrdiff_t>(offset.value) + 1, ranges::end(_stack), _stack[offset]) == ranges::end(_stack)
 			)
 			{
@@ -404,8 +468,8 @@ private:
 		{
 			// This slot needs to be moved into args and there is no tail slot of the same kind further up in the stack.
 			auto const& endangeredSlot = _stack[sourceOffset];
-			// no need to dup deep junk
-			if (endangeredSlot.isJunk())
+			// no need to dup deep junk; activated spills can be reloaded and need no rescue either
+			if (endangeredSlot.isJunk() || _state.slotIsSpilled(endangeredSlot))
 				continue;
 			bool const neededInArgs = _state.targetArgsCount(endangeredSlot) > _state.countInArgs(endangeredSlot);
 			bool const needMore = _state.targetMinCount(endangeredSlot) > _state.count(endangeredSlot);
@@ -816,10 +880,12 @@ private:
 		yulAssert(!_stack.empty(), "Stack is empty, can't shrink");
 
 		StackOffset const stackTop{_stack.size() - 1};
-		// pop top if it is junk (ie actual junk, not in args, not in live out)
+		// pop top if it is junk (ie actual junk, not in args, not in live out) or an activated
+		// spill (rematerializable from memory, so chopping it is always possible)
 		if (
 			_stack[stackTop].isJunk() ||
-			(!_state.requiredInArgs(_stack[stackTop]) && !_state.requiredInTail(_stack[stackTop]))
+			(!_state.requiredInArgs(_stack[stackTop]) && !_state.requiredInTail(_stack[stackTop])) ||
+			_state.slotIsSpilled(_stack[stackTop])
 		)
 		{
 			_stack.pop();
@@ -983,31 +1049,14 @@ private:
 	spill::SpillSet& _spilledVariables
 )
 {
-	StackData const initialData = _data;
-	StackShufflerResult result;
-	do
-	{
-		_data = initialData;
-		Stack<> stack(_data, {});
-		result = StackShuffler<NoOpStackManipulationCallbacks>::shuffle(stack, _args, _liveOut, _targetStackSize, &_spilledVariables);
-		switch (result.status)
-		{
-		case StackShufflerResult::Status::Continue:
-			yulAssert(false);
-		case StackShufflerResult::Status::Admissible:
-			break;
-		case StackShufflerResult::Status::StackTooDeep:
-		{
-			yulAssert(result.culprit.isValue() && !result.culprit.isLiteralValue());
-			yulAssert(!_spilledVariables.isSpilled(result.culprit.value()));
-			_spilledVariables.add(result.culprit.value());
-			break;
-		}
-		case StackShufflerResult::Status::MaxIterationsReached:
-			break;
-		}
-	}
-	while (result.status == StackShufflerResult::Status::StackTooDeep);
+	Stack<> stack(_data, {});
+	StackShufflerResult const result = StackShuffler<NoOpStackManipulationCallbacks>::shuffleWithSpillDiscovery(
+		stack, _args, _liveOut, _targetStackSize, _spilledVariables
+	);
+	yulAssert(
+		result.status == StackShufflerResult::Status::Admissible ||
+		result.status == StackShufflerResult::Status::MaxIterationsReached
+	);
 	return result;
 }
 
