@@ -52,15 +52,28 @@ State::State(StackData const& _stackData, Target const& _target, spill::SpillSet
 	m_reachableStackDepth(_reachableStackDepth)
 {
 	m_histogram.reserve(_stackData.size());
+	m_histogramPhysical.reserve(_stackData.size());
 	m_histogramReachable.reserve(_stackData.size());
 	m_histogramTail.reserve(_stackData.size());
 	m_histogramArgs.reserve(_target.args.size());
 	for (auto const& [i, slot]: _stackData | ranges::views::enumerate)
 	{
-		// we don't care about junk in the tail
+		// Physical view: every value on the stack, regardless of what the target thinks of its
+		// position. Any reachable copy is a valid dup source and any surplus copy valid pop
+		// fodder within this run, even when it sits at a position the target does not care about.
+		if (!slot.isJunk())
+		{
+			++m_histogramPhysical[slot];
+			if (_stackData.size() - i - 1 < _reachableStackDepth)
+				++m_histogramReachable[slot];
+		}
+
+		// Requirement view: copies that can satisfy the target distribution at the end of the
+		// run. We don't care about junk in the tail, and we purposefully skip over slots parked
+		// at junk target positions - those positions are wildcards whose content does not
+		// survive layout adoption, so a copy there cannot witness a distribution requirement.
 		if (i < _target.tailSize && slot.isJunk())
 			continue;
-		// we purposefully skip over junk in the target args as they are always 'correct'
 		if (i >= _target.tailSize && i < _target.size && _target.args[i - _target.tailSize].isJunk())
 			continue;
 
@@ -69,8 +82,6 @@ State::State(StackData const& _stackData, Target const& _target, spill::SpillSet
 			++m_histogramTail[slot];
 		else if (i < _target.size)
 			++m_histogramArgs[slot];
-		if (_stackData.size() - i - 1 < _reachableStackDepth)
-			++m_histogramReachable[slot];
 	}
 }
 
@@ -92,6 +103,11 @@ std::size_t State::countInArgs(StackSlot const& _slot) const
 std::size_t State::countInTail(StackSlot const& _slot) const
 {
 	return solidity::util::valueOrDefault(m_histogramTail, _slot, static_cast<size_t>(0));
+}
+
+std::size_t State::countPhysical(StackSlot const& _slot) const
+{
+	return solidity::util::valueOrDefault(m_histogramPhysical, _slot, static_cast<size_t>(0));
 }
 
 std::size_t State::countReachable(StackSlot const& _slot) const

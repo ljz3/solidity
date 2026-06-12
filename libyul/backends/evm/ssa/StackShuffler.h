@@ -74,13 +74,18 @@ public:
 	State(StackData const& _stackData, Target const& _target, spill::SpillSet const* _spilledVariables, std::size_t _reachableStackDepth);
 
 	std::size_t size() const;
-	/// How many of `_slot` do we have on stack
+	/// Requirement view: how many copies of `_slot` can satisfy the target distribution. Copies
+	/// parked at junk target positions are excluded - those positions are wildcards whose
+	/// content does not survive layout adoption.
 	std::size_t count(StackSlot const& _slot) const;
 	/// How many of `_slot` do we have in the args section of the stack
 	std::size_t countInArgs(StackSlot const& _slot) const;
 	/// How many of `_slot` do we have in the tail section of the stack
 	std::size_t countInTail(StackSlot const& _slot) const;
-	/// How many of `_slot` are (dup) reachable on stack
+	/// Physical view: how many copies of `_slot` are on the stack, regardless of position.
+	std::size_t countPhysical(StackSlot const& _slot) const;
+	/// Physical view: how many copies of `_slot` are (dup) reachable, regardless of position -
+	/// any reachable copy is a valid dup source within this run.
 	std::size_t countReachable(StackSlot const& _slot) const;
 
 	/// Obtain the amount of the provided slot that is required for distribution correctness
@@ -165,6 +170,7 @@ private:
 	boost::container::flat_map<StackSlot, size_t> m_histogramTail;
 	boost::container::flat_map<StackSlot, size_t> m_histogramArgs;
 	boost::container::flat_map<StackSlot, size_t> m_histogramReachable;
+	boost::container::flat_map<StackSlot, size_t> m_histogramPhysical;
 	boost::container::flat_map<StackSlot, size_t> m_histogram;
 };
 }
@@ -963,7 +969,9 @@ private:
 				auto const& slot = _stack[_offset];
 				bool const notInPosition = !_state.isArgsCompatible(_offset, _offset);
 				bool const isJunk = slot.isJunk();
-				bool const hasSurplus = _state.count(slot) > _state.targetMinCount(slot);
+				// physical count: a copy parked at a junk target position is still a copy we
+				// can afford to sacrifice, even though it cannot witness the distribution
+				bool const hasSurplus = _state.countPhysical(slot) > _state.targetMinCount(slot);
 				bool const hasReachableDuplicate = _state.countReachable(slot) > 1;
 				bool const canBeFreelyGenerated = _stack.canBeFreelyGenerated(slot);
 				bool const isLit = slot.isLiteralValue();
