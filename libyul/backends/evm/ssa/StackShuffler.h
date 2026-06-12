@@ -540,6 +540,11 @@ private:
 				if (shrinkStack(_stack, _state))
 					return {ShuffleHelperResult::Status::StackModified};
 
+				// a freely generatable or reloadable slot needs no rescue - a fresh copy can be
+				// produced whenever its position is filled
+				if (_state.slotCanBeLoadedOrPushed(_stack[offset]))
+					continue;
+
 				return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(_stack[offset], _state)};
 			}
 		}
@@ -602,6 +607,11 @@ private:
 				// first looking at the top
 				if (shrinkStack(_stack, _state))
 					return {ShuffleHelperResult::Status::StackModified};
+
+				// a freely generatable or reloadable slot needs no rescue - a fresh copy can be
+				// produced whenever its position is filled
+				if (_state.slotCanBeLoadedOrPushed(endangeredSlot))
+					continue;
 
 				return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(_stack.slot(*depth), _state)};
 			}
@@ -773,7 +783,16 @@ private:
 					}
 
 					if (!_stack.dupReachable(*sourceDepth))
+					{
+						// the only copy is out of reach, but a freely generatable or reloadable
+						// slot can simply be produced fresh
+						if (_state.slotCanBeLoadedOrPushed(_state.targetArg(targetOffset)))
+						{
+							_state.push(_stack, _state.targetArg(targetOffset));
+							return {ShuffleHelperResult::Status::StackModified};
+						}
 						return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(_state.targetArg(targetOffset), _state)};
+					}
 					_state.dup(_stack, *sourceDepth);
 					return {ShuffleHelperResult::Status::StackModified};
 				}
@@ -850,12 +869,28 @@ private:
 					if (auto depth = _stack.findSlotDepth(arg))
 					{
 						if (_stack.isBeyondSwapRange(*depth))
+						{
+							// the only copy is out of reach, but a freely generatable or
+							// reloadable slot can simply be produced fresh
+							if (_state.slotCanBeLoadedOrPushed(arg))
+							{
+								_state.push(_stack, arg);
+								return {ShuffleHelperResult::Status::StackModified};
+							}
 							return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(arg, _state)};
+						}
 						// if we can't outright dup the slot, let's shrink the stack first
 						if (!_stack.dupReachable(*depth))
 						{
 							if (!shrinkStack(_stack, _state))
+							{
+								if (_state.slotCanBeLoadedOrPushed(arg))
+								{
+									_state.push(_stack, arg);
+									return {ShuffleHelperResult::Status::StackModified};
+								}
 								return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(arg, _state)};
+							}
 							return {ShuffleHelperResult::Status::StackModified};
 						}
 						_state.dup(_stack, *depth);

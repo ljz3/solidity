@@ -1,0 +1,14 @@
+// A literal that is required once more than it occurs, with its only copy beyond dup reach and
+// every other slot pinned: the shuffler must not engage the deep-rescue machinery for it (let
+// alone nominate it as a stack-too-deep culprit) - literals are freely generatable, so a fresh
+// copy is simply pushed when the position is filled.
+initial: [lit0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17]
+targetStackTop: [lit0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, lit0]
+// ----
+//             |      0      1      2      3      4      5      6      7      8      9     10     11     12     13     14     15     16     17     18
+//             +-------------------------------------------------------------------------------------------------------------------------------------
+//    (initial)|   lit0     v1     v2     v3     v4     v5     v6     v7     v8     v9    v10    v11    v12    v13    v14    v15    v16    v17
+//    PUSH lit0|   lit0     v1     v2     v3     v4     v5     v6     v7     v8     v9    v10    v11    v12    v13    v14    v15    v16    v17   lit0
+//             +-------------------------------------------------------------------------------------------------------------------------------------
+//     (target)|   lit0     v1     v2     v3     v4     v5     v6     v7     v8     v9    v10    v11    v12    v13    v14    v15    v16    v17   lit0
+// Status: Admissible
