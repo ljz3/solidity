@@ -162,7 +162,63 @@ public:
 		return detail::slotIsSpilled(_slot, m_spilledVariables);
 	}
 
+	/// Stack mutators. All stack manipulation during a shuffle must go through these so the
+	/// histograms can be maintained incrementally instead of being rebuilt from scratch on
+	/// every step.
+	template<typename StackT>
+	void swap(StackT& _stack, StackOffset const _offset)
+	{
+		StackOffset const top{m_stackData.size() - 1};
+		account(_offset, -1);
+		account(top, -1);
+		_stack.swap(_offset);
+		account(_offset, +1);
+		account(top, +1);
+	}
+
+	template<typename StackT>
+	void dup(StackT& _stack, StackOffset const _offset)
+	{
+		accountWindowExitOnGrowth();
+		_stack.dup(_offset);
+		account(StackOffset{m_stackData.size() - 1}, +1);
+	}
+
+	template<typename StackT>
+	void dup(StackT& _stack, StackDepth const _depth)
+	{
+		accountWindowExitOnGrowth();
+		_stack.dup(_depth);
+		account(StackOffset{m_stackData.size() - 1}, +1);
+	}
+
+	template<typename StackT>
+	void push(StackT& _stack, StackSlot const& _slot)
+	{
+		accountWindowExitOnGrowth();
+		_stack.push(_slot);
+		account(StackOffset{m_stackData.size() - 1}, +1);
+	}
+
+	template<typename StackT>
+	void pop(StackT& _stack)
+	{
+		account(StackOffset{m_stackData.size() - 1}, -1);
+		_stack.pop();
+		accountWindowEntryOnShrinkage();
+	}
+
 private:
+	/// Adds (`_delta` = +1) or removes (`_delta` = -1) the accounting for the slot currently at
+	/// `_offset` in all histograms, under the current stack size.
+	void account(StackOffset _offset, long _delta);
+	/// The deepest reachable slot exits the dup/swap window when the stack grows by one;
+	/// call before pushing or dupping.
+	void accountWindowExitOnGrowth();
+	/// A previously unreachable slot enters the dup/swap window when the stack shrinks by one;
+	/// call after popping.
+	void accountWindowEntryOnShrinkage();
+
 	StackData const& m_stackData;
 	Target const& m_target;
 	spill::SpillSet const* const m_spilledVariables;
@@ -271,14 +327,23 @@ private:
 
 		static std::size_t constexpr maxIterations = 1000;
 		std::size_t i = 0;
+		// The target and the state are maintained incrementally across iterations; they only
+		// have to be rebuilt when the active spill set changes, which alters the target's
+		// distribution requirements.
+		std::optional<detail::Target> target;
+		std::optional<detail::State> state;
+		auto const rebuildState = [&]
+		{
+			target.emplace(_args, _liveOut, _targetStackSize, &activeSpills);
+			state.emplace(_stack.data(), *target, &activeSpills, ReachableStackDepth);
+		};
+		rebuildState();
 		while (true)
 		{
-			detail::Target const target(_args, _liveOut, _targetStackSize, &activeSpills);
-			detail::State const state(_stack.data(), target, &activeSpills, ReachableStackDepth);
-			auto result = shuffleStep(_stack, state);
+			auto result = shuffleStep(_stack, *state);
 			if (result.status == StackShufflerResult::Status::Admissible)
 			{
-				yulAssert(state.admissible());
+				yulAssert(state->admissible());
 				return result;
 			}
 			if (result.status == StackShufflerResult::Status::StackTooDeep)
@@ -294,6 +359,7 @@ private:
 				yulAssert(result.culprit.isValue() && !result.culprit.isLiteralValue());
 				_discoveredSpills->add(result.culprit.value());
 				activeSpills.add(result.culprit.value());
+				rebuildState();
 				result.status = StackShufflerResult::Status::Continue;
 			}
 			yulAssert(result.status == StackShufflerResult::Status::Continue);
@@ -333,7 +399,7 @@ private:
 	}
 
 	/// Make a local step in stack space that should bring us closer to the target.
-	static StackShufflerResult shuffleStep(Stack<Callback>& _stack, detail::State const& _state)
+	static StackShufflerResult shuffleStep(Stack<Callback>& _stack, detail::State& _state)
 	{
 		// if the stack is too large, we try to shrink it
 		if (_stack.size() > _state.target().size)
@@ -450,7 +516,7 @@ private:
 	}
 
 	/// Dups the deepest reachable slot in the tail that is required in args
-	static ShuffleHelperResult dupDeepestRelevantTailSlot(Stack<Callback>& _stack, detail::State const& _state)
+	static ShuffleHelperResult dupDeepestRelevantTailSlot(Stack<Callback>& _stack, detail::State& _state)
 	{
 		// dup up the deepest slot that is required in args (or compress if unreachable)
 		for (StackOffset offset: _state.stackRange())
@@ -466,7 +532,7 @@ private:
 				// dup if we can
 				if (_stack.dupReachable(offset))
 				{
-					_stack.dup(offset);
+					_state.dup(_stack, offset);
 					return {ShuffleHelperResult::Status::StackModified};
 				}
 
@@ -482,7 +548,7 @@ private:
 
 	/// If dupping an ideal slot causes a slot that will still be required to become unreachable, then dup
 	/// the latter slot first
-	static ShuffleHelperResult dupDeepSlotIfRequired(Stack<Callback>& _stack, detail::State const& _state)
+	static ShuffleHelperResult dupDeepSlotIfRequired(Stack<Callback>& _stack, detail::State& _state)
 	{
 		// Check if the stack is large enough for anything to potentially become unreachable.
 		if (_stack.size() < ReachableStackDepth - 1)
@@ -514,13 +580,13 @@ private:
 				if (_state.isSafeToSwapWithTop(sourceOffset))
 				{
 					// top can go into the tail bit, swap it down
-					_stack.swap(sourceOffset);
+					_state.swap(_stack, sourceOffset);
 					return {ShuffleHelperResult::Status::StackModified};
 				}
 				else
 				{
 					// we need more of the slot that is about to go out of reach, dup it
-					_stack.dup(sourceOffset);
+					_state.dup(_stack, sourceOffset);
 					return {ShuffleHelperResult::Status::StackModified};
 				}
 			}
@@ -529,7 +595,7 @@ private:
 				// even if it is not dup reachable, it still might be swappable
 				if (_stack.isValidSwapTarget(sourceOffset) && _state.isSafeToSwapWithTop(sourceOffset))
 				{
-					_stack.swap(sourceOffset);
+					_state.swap(_stack, sourceOffset);
 					return {ShuffleHelperResult::Status::StackModified};
 				}
 				// the slot we need something in the args region of is unreachable, try compressing the stack,
@@ -544,7 +610,7 @@ private:
 	}
 
 	/// Tries to fix a slot in the args section of the stack
-	static ShuffleHelperResult fixArgsSlot(Stack<Callback>& _stack, detail::State const& _state)
+	static ShuffleHelperResult fixArgsSlot(Stack<Callback>& _stack, detail::State& _state)
 	{
 		yulAssert(_stack.size() <= _state.target().size, "this method assumes that the stack isn't too large");
 		if (_stack.size() < _state.target().tailSize)
@@ -571,7 +637,7 @@ private:
 						!_state.targetArbitrary(offset)
 					)
 					{
-						_stack.swap(offset);
+						_state.swap(_stack, offset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 
@@ -585,7 +651,7 @@ private:
 						_state.isArgsCompatible(stackTop, offset)
 					)
 					{
-						_stack.swap(offset);
+						_state.swap(_stack, offset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 
@@ -602,7 +668,7 @@ private:
 						)
 					)
 					{
-						_stack.swap(tailOffset);
+						_state.swap(_stack, tailOffset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 			}
@@ -634,10 +700,10 @@ private:
 							if (offset != stackTop)
 							{
 								// swap up slot at offset
-								_stack.swap(offset);
+								_state.swap(_stack, offset);
 							}
 							// bring slot at offset into fixed position
-							_stack.swap(targetOffset);
+							_state.swap(_stack, targetOffset);
 							return {ShuffleHelperResult::Status::StackModified};
 						}
 				}
@@ -661,10 +727,10 @@ private:
 							if (argOffset != stackTop)
 							{
 								// swap up slot at offset
-								_stack.swap(argOffset);
+								_state.swap(_stack, argOffset);
 							}
 							// bring slot at offset into fixed position
-							_stack.swap(offset);
+							_state.swap(_stack, offset);
 							return {ShuffleHelperResult::Status::StackModified};
 						}
 					}
@@ -682,7 +748,7 @@ private:
 						_state.isArgsCompatible(offset, stackTop)
 					)
 					{
-						_stack.swap(offset);
+						_state.swap(_stack, offset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 		}
@@ -702,13 +768,13 @@ private:
 					auto const sourceDepth = _stack.findSlotDepth(_state.targetArg(targetOffset));
 					if (!sourceDepth)
 					{
-						_stack.push(_state.targetArg(targetOffset));
+						_state.push(_stack, _state.targetArg(targetOffset));
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 
 					if (!_stack.dupReachable(*sourceDepth))
 						return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(_state.targetArg(targetOffset), _state)};
-					_stack.dup(*sourceDepth);
+					_state.dup(_stack, *sourceDepth);
 					return {ShuffleHelperResult::Status::StackModified};
 				}
 			}
@@ -753,23 +819,23 @@ private:
 				{
 					if (_stack.dupReachable(*sourceDepth))
 					{
-						_stack.dup(*sourceDepth);
+						_state.dup(_stack, *sourceDepth);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 					if (!_state.slotCanBeLoadedOrPushed(arg))
 						return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(arg, _state)};
 				}
 				yulAssert(_state.slotCanBeLoadedOrPushed(arg));
-				_stack.push(arg);
+				_state.push(_stack, arg);
 				return {ShuffleHelperResult::Status::StackModified};
 			}
 
 			// Try to dup the optimal slot based on liveness analysis
 			if (auto slotToDup = selectOptimalSlotToDup(_stack, _state))
-				_stack.dup(*slotToDup);
+				_state.dup(_stack, *slotToDup);
 			else
 				// If no suitable slot found, push junk
-				_stack.push(Slot::makeJunk());
+				_state.push(_stack, Slot::makeJunk());
 			return {ShuffleHelperResult::Status::StackModified};
 		}
 
@@ -792,7 +858,7 @@ private:
 								return {ShuffleHelperResult::Status::StackTooDeep, validatedCulprit(arg, _state)};
 							return {ShuffleHelperResult::Status::StackModified};
 						}
-						_stack.dup(*depth);
+						_state.dup(_stack, *depth);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 					else
@@ -803,7 +869,7 @@ private:
 						if (result.status == ShuffleHelperResult::Status::StackTooDeep)
 							return result;
 						if (result.status == ShuffleHelperResult::Status::NoAction)
-							_stack.push(arg);
+							_state.push(_stack, arg);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 				}
@@ -813,7 +879,7 @@ private:
 
 	/// Grows the tail if too small, otherwise tries swapping something down from args if its required in tail but not
 	/// there yet.
-	static ShuffleHelperResult fixTailSlot(Stack<Callback>& _stack, detail::State const& _state)
+	static ShuffleHelperResult fixTailSlot(Stack<Callback>& _stack, detail::State& _state)
 	{
 		yulAssert(_stack.size() <= _state.target().size, "this method assumes that the stack isn't exceeding target size");
 		for (StackOffset offset: _state.stackArgsRange() | ranges::views::reverse)
@@ -837,9 +903,9 @@ private:
 					{
 						// bring up offset slot if necessary
 						if (offset != StackOffset{_stack.size() - 1})
-							_stack.swap(offset);
+							_state.swap(_stack, offset);
 						// swap offset slot down into tail
-						_stack.swap(tailOffset);
+						_state.swap(_stack, tailOffset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 				}
@@ -853,9 +919,9 @@ private:
 					{
 						// bring up offset slot if necessary
 						if (offset != StackOffset{_stack.size() - 1})
-							_stack.swap(offset);
+							_state.swap(_stack, offset);
 						// swap offset slot down into tail
-						_stack.swap(tailOffset);
+						_state.swap(_stack, tailOffset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 				// find the lowest swappable slot in tail that is a literal, swap
@@ -867,9 +933,9 @@ private:
 					{
 						// bring up offset slot if necessary
 						if (offset != StackOffset{_stack.size() - 1})
-							_stack.swap(offset);
+							_state.swap(_stack, offset);
 						// swap offset slot down into tail
-						_stack.swap(tailOffset);
+						_state.swap(_stack, tailOffset);
 						return {ShuffleHelperResult::Status::StackModified};
 					}
 				// we needed to bring the slot into tail but couldn't, not enough stack target space -> spill to memory
@@ -889,17 +955,17 @@ private:
 
 			// Try to dup the optimal slot based on liveness analysis
 			if (auto slotToDup = selectOptimalSlotToDup(_stack, _state))
-				_stack.dup(*slotToDup);
+				_state.dup(_stack, *slotToDup);
 			else
 				// If no suitable slot found, push junk
-				_stack.push(Slot::makeJunk());
+				_state.push(_stack, Slot::makeJunk());
 			return {ShuffleHelperResult::Status::StackModified};
 		}
 		return {ShuffleHelperResult::Status::NoAction};
 	}
 
 	/// Tries to compress the stack
-	static bool shrinkStack(Stack<Callback>& _stack, detail::State const& _state)
+	static bool shrinkStack(Stack<Callback>& _stack, detail::State& _state)
 	{
 		yulAssert(!_stack.empty(), "Stack is empty, can't shrink");
 
@@ -912,7 +978,7 @@ private:
 			_state.slotIsSpilled(_stack[stackTop])
 		)
 		{
-			_stack.pop();
+			_state.pop(_stack);
 			return true;
 		}
 
@@ -928,7 +994,7 @@ private:
 						!_state.isArgsCompatible(argsOffset, argsOffset)
 					)
 					{
-						_stack.swap(argsOffset);
+						_state.swap(_stack, argsOffset);
 						return true;
 					}
 			}
@@ -945,7 +1011,7 @@ private:
 					) || _state.countInTail(_stack[stackTop]) > 1
 				)
 				{
-					_stack.pop();
+					_state.pop(_stack);
 					return true;
 				}
 
@@ -957,7 +1023,7 @@ private:
 						!(_state.requiredInTail(_stack[tailOffset]) && _state.countInTail(_stack[tailOffset]) <= 1)  // it's okay to swap the tail offset out
 					)
 					{
-						_stack.swap(tailOffset);
+						_state.swap(_stack, tailOffset);
 						return true;
 					}
 			}
@@ -1000,8 +1066,8 @@ private:
 			if (slotToPop)
 			{
 				if (*slotToPop != stackTop && _stack[*slotToPop] != _stack[stackTop])
-					_stack.swap(*slotToPop);
-				_stack.pop();
+					_state.swap(_stack, *slotToPop);
+				_state.pop(_stack);
 				return true;
 			}
 

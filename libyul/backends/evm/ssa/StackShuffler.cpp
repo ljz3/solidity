@@ -85,6 +85,65 @@ State::State(StackData const& _stackData, Target const& _target, spill::SpillSet
 	}
 }
 
+void State::account(StackOffset const _offset, long const _delta)
+{
+	auto const apply = [&](boost::container::flat_map<StackSlot, size_t>& _map, StackSlot const& _slot)
+	{
+		if (_delta > 0)
+			++_map[_slot];
+		else
+		{
+			auto const it = _map.find(_slot);
+			yulAssert(it != _map.end() && it->second > 0, "histogram underflow");
+			if (--it->second == 0)
+				_map.erase(it);
+		}
+	};
+	std::size_t const pos = _offset.value;
+	StackSlot const& slot = m_stackData[pos];
+
+	// physical view
+	if (!slot.isJunk())
+	{
+		apply(m_histogramPhysical, slot);
+		if (m_stackData.size() - pos - 1 < m_reachableStackDepth)
+			apply(m_histogramReachable, slot);
+	}
+
+	// requirement view, mirroring the skips of the initial construction
+	if (pos < m_target.tailSize && slot.isJunk())
+		return;
+	if (pos >= m_target.tailSize && pos < m_target.size && m_target.args[pos - m_target.tailSize].isJunk())
+		return;
+	apply(m_histogram, slot);
+	if (pos < m_target.tailSize)
+		apply(m_histogramTail, slot);
+	else if (pos < m_target.size)
+		apply(m_histogramArgs, slot);
+}
+
+void State::accountWindowExitOnGrowth()
+{
+	if (m_stackData.size() < m_reachableStackDepth)
+		return;
+	StackSlot const& slot = m_stackData[m_stackData.size() - m_reachableStackDepth];
+	if (slot.isJunk())
+		return;
+	auto const it = m_histogramReachable.find(slot);
+	yulAssert(it != m_histogramReachable.end() && it->second > 0, "histogram underflow");
+	if (--it->second == 0)
+		m_histogramReachable.erase(it);
+}
+
+void State::accountWindowEntryOnShrinkage()
+{
+	if (m_stackData.size() < m_reachableStackDepth)
+		return;
+	StackSlot const& slot = m_stackData[m_stackData.size() - m_reachableStackDepth];
+	if (!slot.isJunk())
+		++m_histogramReachable[slot];
+}
+
 std::size_t State::size() const
 {
 	return m_stackData.size();
