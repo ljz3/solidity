@@ -18,8 +18,7 @@
 
 #include <libyul/backends/evm/ssa/StackShuffler.h>
 
-#include <range/v3/algorithm/count.hpp>
-#include <range/v3/view/enumerate.hpp>
+#include <range/v3/view/map.hpp>
 
 using namespace solidity::yul::ssa;
 using namespace solidity::yul::ssa::detail;
@@ -32,14 +31,17 @@ Target::Target(
 ):
 	args(_args),
 	liveOut(_liveOut),
-	spilledVariables(_spilledVariables),
 	size(_targetSize),
 	tailSize(_targetSize - _args.size())
 {
 	minCount.reserve(_args.size() + _liveOut.size());
+	argsCount.reserve(_args.size());
 	for (auto const& arg: _args)
+	{
+		++argsCount[arg];
 		if (!arg.isJunk() && !slotIsSpilled(arg, _spilledVariables))
 			++minCount[arg];
+	}
 	for (auto const& liveSlot: _liveOut | ranges::views::keys)
 		if (!slotIsSpilled(liveSlot, _spilledVariables))
 			++minCount[liveSlot];
@@ -56,33 +58,8 @@ State::State(StackData const& _stackData, Target const& _target, spill::SpillSet
 	m_histogramReachable.reserve(_stackData.size());
 	m_histogramTail.reserve(_stackData.size());
 	m_histogramArgs.reserve(_target.args.size());
-	for (auto const& [i, slot]: _stackData | ranges::views::enumerate)
-	{
-		// Physical view: every value on the stack, regardless of what the target thinks of its
-		// position. Any reachable copy is a valid dup source and any surplus copy valid pop
-		// fodder within this run, even when it sits at a position the target does not care about.
-		if (!slot.isJunk())
-		{
-			++m_histogramPhysical[slot];
-			if (_stackData.size() - i - 1 < _reachableStackDepth)
-				++m_histogramReachable[slot];
-		}
-
-		// Requirement view: copies that can satisfy the target distribution at the end of the
-		// run. We don't care about junk in the tail, and we purposefully skip over slots parked
-		// at junk target positions - those positions are wildcards whose content does not
-		// survive layout adoption, so a copy there cannot witness a distribution requirement.
-		if (i < _target.tailSize && slot.isJunk())
-			continue;
-		if (i >= _target.tailSize && i < _target.size && _target.args[i - _target.tailSize].isJunk())
-			continue;
-
-		++m_histogram[slot];
-		if (i < _target.tailSize)
-			++m_histogramTail[slot];
-		else if (i < _target.size)
-			++m_histogramArgs[slot];
-	}
+	for (std::size_t i = 0; i < _stackData.size(); ++i)
+		account(StackOffset{i}, +1);
 }
 
 void State::account(StackOffset const _offset, long const _delta)
@@ -110,7 +87,8 @@ void State::account(StackOffset const _offset, long const _delta)
 			apply(m_histogramReachable, slot);
 	}
 
-	// requirement view, mirroring the skips of the initial construction
+	// requirement view: junk in the tail does not matter, and slots parked at junk target
+	// positions are skipped - they cannot witness a distribution requirement
 	if (pos < m_target.tailSize && slot.isJunk())
 		return;
 	if (pos >= m_target.tailSize && pos < m_target.size && m_target.args[pos - m_target.tailSize].isJunk())
@@ -181,7 +159,7 @@ std::size_t State::targetMinCount(StackSlot const& _slot) const
 
 std::size_t State::targetArgsCount(StackSlot const& _slot) const
 {
-	return static_cast<size_t>(ranges::count(m_target.args, _slot));
+	return solidity::util::valueOrDefault(m_target.argsCount, _slot, static_cast<size_t>(0));
 }
 
 bool State::admissible() const
@@ -203,7 +181,7 @@ bool State::admissible() const
 
 bool State::requiredInArgs(StackSlot const& _slot) const
 {
-	return ranges::find(m_target.args, _slot) != ranges::end(m_target.args);
+	return targetArgsCount(_slot) > 0;
 }
 
 bool State::requiredInTail(StackSlot const& _slot) const
@@ -216,7 +194,7 @@ bool State::requiredInTail(StackSlot const& _slot) const
 
 bool State::offsetInTargetArgsRegion(StackOffset const _offset) const
 {
-	return _offset.value >= m_target.size - m_target.args.size() && _offset.value < m_target.size;
+	return _offset.value >= m_target.tailSize && _offset.value < m_target.size;
 }
 
 StackSlot const& State::targetArg(StackOffset const _targetOffset) const
@@ -259,7 +237,7 @@ bool State::isSafeToSwapWithTop(StackOffset const _offset) const
 		(
 			target().tailSize <= _offset.value ||  // sourceOffset not in tail
 			!requiredInTail(slot) ||  // we're in tail but sourceOffset not needed in tail
-			(countInTail(slot) > 1 && requiredInTail(slot))  // swapping source offset away from tail doesn't decrease tail correctness
+			countInTail(slot) > 1  // swapping source offset away from tail doesn't decrease tail correctness
 		);
 }
 
