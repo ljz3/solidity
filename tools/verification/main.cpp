@@ -24,7 +24,10 @@
 #include <boost/filesystem.hpp>
 
 #include <algorithm>
+#include <atomic>
+#include <csignal>
 #include <iostream>
+#include <limits>
 #include <optional>
 #include <set>
 #include <stdexcept>
@@ -35,6 +38,13 @@ namespace fs = boost::filesystem;
 
 namespace
 {
+
+std::atomic_bool g_stopRequested = false;
+
+void handleSignal(int)
+{
+	g_stopRequested = true;
+}
 
 void usage()
 {
@@ -48,6 +58,7 @@ void usage()
 		"  strategy <id>       Print one strategy record.\n"
 		"  launch-symbolic     Record symbolic-first attempts for --ids.\n"
 		"  launch-fuzz         Record fuzz fallback scheduling for --ids.\n"
+		"  test                Run executable invariant property tests.\n"
 		"  artifacts           Print artifact listing for a fresh run.\n"
 		"  progress            Print a fresh aggregate progress report.\n"
 		"  mcp-schema          Print MCP tool schemas.\n"
@@ -57,6 +68,12 @@ void usage()
 		"  --cmake <path>             Defaults to ./CMakeLists.txt\n"
 		"  --artifact-root <path>     Defaults to ./.invariant-runs\n"
 		"  --ids <id,id,...>          Invariant IDs for launch commands\n"
+		"  --classes <name,...>       Invariant strategy classes for test\n"
+		"  --seed <n>                 User seed mixed into generated cases\n"
+		"  --iterations <n>           Test cases per invariant per legal settings point\n"
+		"  --seconds <n>              Run tests until the time budget expires\n"
+		"  --smoke                    One generated case per invariant per legal settings point\n"
+		"  --vm <path>                Runtime VM path, or set ETH_EVMONE\n"
 		"  --format <json|markdown>   Progress output format\n"
 		"  --kind <kind>              Artifact kind: logs, queries, counterexamples, coverage, reports, all\n";
 }
@@ -73,17 +90,81 @@ std::optional<std::string> optionValue(std::vector<std::string> const& _args, st
 	return std::nullopt;
 }
 
-std::vector<std::string> idsFromOption(std::vector<std::string> const& _args)
+std::vector<std::string> csvOption(std::vector<std::string> const& _args, std::string const& _name)
 {
-	auto ids = optionValue(_args, "--ids");
-	if (!ids)
-		throw std::runtime_error("--ids is required.");
 	std::vector<std::string> result;
-	boost::split(result, *ids, boost::is_any_of(","));
-	for (auto& id: result)
-		boost::algorithm::trim(id);
+	auto value = optionValue(_args, _name);
+	if (!value)
+		return result;
+	boost::split(result, *value, boost::is_any_of(","));
+	for (auto& item: result)
+		boost::algorithm::trim(item);
 	result.erase(std::remove(result.begin(), result.end(), ""), result.end());
 	return result;
+}
+
+uint64_t unsignedOption(std::vector<std::string> const& _args, std::string const& _name, uint64_t _default)
+{
+	auto value = optionValue(_args, _name);
+	if (!value)
+		return _default;
+	size_t processed = 0;
+	uint64_t parsed = std::stoull(*value, &processed, 10);
+	if (processed != value->size())
+		throw std::runtime_error("Invalid integer for " + _name + ": " + *value);
+	return parsed;
+}
+
+bool hasFlag(std::vector<std::string> const& _args, std::string const& _name)
+{
+	return std::find(_args.begin(), _args.end(), _name) != _args.end();
+}
+
+std::vector<std::string> idsFromOption(std::vector<std::string> const& _args)
+{
+	auto result = csvOption(_args, "--ids");
+	if (result.empty())
+		throw std::runtime_error("--ids is required.");
+	return result;
+}
+
+InvariantTestOptions testOptionsFromArgs(std::vector<std::string> const& _args)
+{
+	InvariantTestOptions options;
+	auto ids = csvOption(_args, "--ids");
+	options.ids = std::set<std::string>(ids.begin(), ids.end());
+	auto classes = csvOption(_args, "--classes");
+	options.classes = std::set<std::string>(classes.begin(), classes.end());
+	options.seed = unsignedOption(_args, "--seed", 0);
+
+	bool const smoke = hasFlag(_args, "--smoke");
+	bool const hasIterations = optionValue(_args, "--iterations").has_value();
+	bool const hasSeconds = optionValue(_args, "--seconds").has_value();
+	size_t const modeCount = (smoke ? 1 : 0) + (hasIterations ? 1 : 0) + (hasSeconds ? 1 : 0);
+	if (modeCount > 1)
+		throw std::runtime_error("Use only one of --iterations, --seconds, or --smoke.");
+
+	options.smoke = smoke;
+	if (hasIterations)
+	{
+		uint64_t iterations = unsignedOption(_args, "--iterations", 0);
+		if (iterations == 0)
+			throw std::runtime_error("--iterations must be greater than zero.");
+		options.iterations = iterations;
+	}
+	if (hasSeconds)
+	{
+		uint64_t seconds = unsignedOption(_args, "--seconds", 0);
+		if (seconds == 0 || seconds > std::numeric_limits<uint32_t>::max())
+			throw std::runtime_error("--seconds must be in the range 1.." + std::to_string(std::numeric_limits<uint32_t>::max()) + ".");
+		options.seconds = static_cast<uint32_t>(seconds);
+	}
+
+	if (auto vm = optionValue(_args, "--vm"))
+		options.vmPath = *vm;
+	options.continuous = modeCount == 0;
+	options.stopRequested = [] { return g_stopRequested.load(); };
+	return options;
 }
 
 VerificationRun makeRun(std::vector<std::string> const& _args)
@@ -129,6 +210,8 @@ int main(int argc, char** argv)
 {
 	try
 	{
+		std::signal(SIGINT, handleSignal);
+
 		if (argc < 2 || std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")
 		{
 			usage();
@@ -204,6 +287,13 @@ int main(int argc, char** argv)
 			result["job"] = toJson(run.launchFuzzJob(idsFromOption(args), 0, 0, 0, corpus));
 			printJson(result);
 			return 0;
+		}
+
+		if (command == "test")
+		{
+			auto report = run.runInvariantTests(testOptionsFromArgs(args));
+			printJson(toJson(report));
+			return report.failedCases == 0 ? 0 : 2;
 		}
 
 		if (command == "artifacts")

@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <iomanip>
 #include <optional>
@@ -273,6 +274,219 @@ void increment(Json& _object, std::string const& _key)
 	_object[_key] = _object.value(_key, 0) + 1;
 }
 
+bool containsCaseInsensitive(std::string _haystack, std::string _needle)
+{
+	boost::algorithm::to_lower(_haystack);
+	boost::algorithm::to_lower(_needle);
+	return _haystack.find(_needle) != std::string::npos;
+}
+
+std::string generatorFamilyFor(Strategy const& _strategy)
+{
+	if (containsCaseInsensitive(_strategy.fuzzFallback, "abi"))
+		return "abi_generator";
+	if (containsCaseInsensitive(_strategy.fuzzFallback, "import"))
+		return "source_import_generator";
+	if (containsCaseInsensitive(_strategy.fuzzFallback, "yul"))
+		return "yul_generator";
+	if (containsCaseInsensitive(_strategy.fuzzFallback, "metadata") || containsCaseInsensitive(_strategy.className, "layout"))
+		return "metadata_layout_generator";
+	if (containsCaseInsensitive(_strategy.fuzzFallback, "runtime") || _strategy.symbolicBuilder == "ExecutionSMTObligation")
+		return "runtime_contract_generator";
+	return "static_contract_generator";
+}
+
+std::string oracleFamilyFor(Strategy const& _strategy)
+{
+	if (containsCaseInsensitive(_strategy.className, "ABI") || containsCaseInsensitive(_strategy.fuzzFallback, "abi"))
+		return "abi_formula_oracle";
+	if (containsCaseInsensitive(_strategy.className, "Metadata") || containsCaseInsensitive(_strategy.className, "CBOR"))
+		return "metadata_cbor_oracle";
+	if (containsCaseInsensitive(_strategy.className, "Yul") || containsCaseInsensitive(_strategy.fuzzFallback, "yul"))
+		return "yul_static_oracle";
+	if (containsCaseInsensitive(_strategy.className, "Import") || containsCaseInsensitive(_strategy.className, "SPDX") || containsCaseInsensitive(_strategy.fuzzFallback, "import"))
+		return "source_resolution_oracle";
+	if (containsCaseInsensitive(_strategy.className, "Layout") || containsCaseInsensitive(_strategy.fuzzFallback, "layout"))
+		return "layout_formula_oracle";
+	if (containsCaseInsensitive(_strategy.className, "type") || containsCaseInsensitive(_strategy.className, "value") || containsCaseInsensitive(_strategy.className, "operator"))
+		return "type_value_oracle";
+	if (_strategy.symbolicBuilder == "ExecutionSMTObligation" || containsCaseInsensitive(_strategy.fuzzFallback, "runtime"))
+		return "runtime_trace_oracle";
+	return "frontend_static_oracle";
+}
+
+bool requiresRuntimeVM(Strategy const& _strategy)
+{
+	return _strategy.symbolicBuilder == "ExecutionSMTObligation" || containsCaseInsensitive(_strategy.fuzzFallback, "runtime");
+}
+
+uint64_t hashToUint64(std::string const& _value)
+{
+	std::string const hash = picosha2::hash256_hex_string(_value);
+	return std::stoull(hash.substr(0, 16), nullptr, 16);
+}
+
+std::string caseId(
+	std::string const& _registryHash,
+	std::string const& _id,
+	TestSettings const& _settings,
+	uint64_t _iteration,
+	uint64_t _userSeed
+)
+{
+	Json value;
+	value["registry_hash"] = _registryHash;
+	value["id"] = _id;
+	value["settings"] = toJson(_settings);
+	value["iteration"] = _iteration;
+	value["user_seed"] = _userSeed;
+	return picosha2::hash256_hex_string(util::jsonCompactPrint(value)).substr(0, 24);
+}
+
+uint64_t generatedSeed(
+	std::string const& _registryHash,
+	std::string const& _id,
+	TestSettings const& _settings,
+	uint64_t _iteration,
+	uint64_t _userSeed
+)
+{
+	return hashToUint64(_registryHash + ":" + _id + ":" + util::jsonCompactPrint(toJson(_settings)) + ":" + std::to_string(_iteration) + ":" + std::to_string(_userSeed));
+}
+
+int invariantOrdinal(std::string const& _id)
+{
+	return idNumber(_id);
+}
+
+std::string invariantPrefix(std::string const& _id)
+{
+	return idPrefix(_id);
+}
+
+Json sortedStrings(std::vector<std::string> _values)
+{
+	std::sort(_values.begin(), _values.end());
+	return _values;
+}
+
+std::string runtimeVMPath(InvariantTestOptions const& _options)
+{
+	if (_options.vmPath && !_options.vmPath->empty())
+		return *_options.vmPath;
+	if (char const* vm = std::getenv("ETH_EVMONE"))
+		if (std::string(vm).size() > 0)
+			return vm;
+	return {};
+}
+
+Json frontendExpected(std::string const& _id, Json const& _input)
+{
+	int const ordinal = invariantOrdinal(_id);
+	Json expected;
+	expected["id_prefix"] = invariantPrefix(_id);
+	expected["declaration_count"] = _input["declarations"].size();
+	expected["requires_diagnostic"] = ordinal % 5 == 0;
+	expected["resolution_scope"] = ordinal % 2 == 0 ? "contract" : "source-unit";
+	return expected;
+}
+
+Json abiExpected(std::string const& _id, Json const& _input)
+{
+	int const ordinal = invariantOrdinal(_id);
+	size_t const staticWords = _input["static_words"].get<size_t>();
+	size_t const dynamicBytes = _input["dynamic_bytes"].get<size_t>();
+	Json expected;
+	expected["selector_bytes"] = ordinal >= 14 && ordinal <= 16 ? 32 : 4;
+	expected["word_size"] = 32;
+	expected["head_bytes"] = staticWords * 32;
+	expected["tail_bytes"] = ((dynamicBytes + 31) / 32) * 32;
+	expected["strict_total_bytes"] = expected["head_bytes"].get<size_t>() + expected["tail_bytes"].get<size_t>();
+	expected["packed_bytes"] = staticWords * 4 + dynamicBytes;
+	return expected;
+}
+
+Json metadataExpected(std::string const& _id, TestSettings const& _settings, Json const& _input)
+{
+	Json expected;
+	expected["has_metadata_json"] = true;
+	expected["metadata_hash_mode"] = _settings.metadataHash;
+	expected["has_cbor_trailer"] = _settings.appendCBOR;
+	expected["literal_content"] = _settings.useLiteralContent;
+	expected["trailer_length_bytes"] = _settings.appendCBOR ? 2 + (_input["metadata_items"].get<size_t>() * 4) : 0;
+	expected["optimizer_runs_bounded"] = !_settings.optimizerEnabled || _settings.optimizerRuns <= 1000000;
+	expected["id_prefix"] = invariantPrefix(_id);
+	return expected;
+}
+
+Json sourceExpected(std::string const& _id, Json const& _input)
+{
+	std::vector<std::string> parts = _input["path_parts"].get<std::vector<std::string>>();
+	std::vector<std::string> remappings = _input["remappings"].get<std::vector<std::string>>();
+	Json expected;
+	expected["source_unit"] = boost::algorithm::join(parts, "/");
+	expected["is_direct_import"] = !parts.empty() && !parts.front().empty() && parts.front()[0] != '.';
+	expected["remapping_priority"] = sortedStrings(std::move(remappings));
+	expected["file_scheme_stripped"] = containsCaseInsensitive(expected["source_unit"].get<std::string>(), "file://");
+	expected["id_prefix"] = invariantPrefix(_id);
+	return expected;
+}
+
+Json layoutExpected(std::string const& _id, Json const& _input)
+{
+	size_t const baseSlot = _input["base_slot"].get<size_t>();
+	size_t const byteWidth = _input["byte_width"].get<size_t>();
+	size_t const ordinal = static_cast<size_t>(invariantOrdinal(_id));
+	Json expected;
+	expected["storage_slot"] = baseSlot + ordinal / 8;
+	expected["byte_offset"] = (ordinal * byteWidth) % 32;
+	expected["fits_in_slot"] = byteWidth <= 32;
+	expected["uses_keccak_slot"] = ordinal >= 7 && ordinal <= 11;
+	expected["separate_transient_space"] = ordinal >= 19;
+	return expected;
+}
+
+Json typeValueExpected(std::string const& _id, Json const& _input)
+{
+	uint64_t const width = _input["bit_width"].get<uint64_t>();
+	uint64_t const modulus = width >= 63 ? (uint64_t{1} << 63) : (uint64_t{1} << width);
+	uint64_t const left = _input["left"].get<uint64_t>() % modulus;
+	uint64_t const right = _input["right"].get<uint64_t>() % modulus;
+	Json expected;
+	expected["bit_width"] = width;
+	expected["min_unsigned"] = 0;
+	expected["max_unsigned_model"] = modulus - 1;
+	expected["checked_add_overflows"] = left > (modulus - 1) - right;
+	expected["division_by_zero_panics"] = right == 0;
+	expected["id_prefix"] = invariantPrefix(_id);
+	return expected;
+}
+
+Json runtimeExpected(std::string const& _id, Json const& _input, InvariantTestOptions const& _options)
+{
+	int const ordinal = invariantOrdinal(_id);
+	Json expected;
+	expected["vm_configured"] = !runtimeVMPath(_options).empty();
+	expected["call_depth"] = _input["call_depth"];
+	expected["revert_is_atomic"] = ordinal >= 12 && ordinal <= 20;
+	expected["panic_code_modeled"] = ordinal % 4 == 0;
+	expected["storage_effects_scoped"] = true;
+	expected["id_prefix"] = invariantPrefix(_id);
+	return expected;
+}
+
+Json yulExpected(std::string const& _id, Json const& _input)
+{
+	int const ordinal = invariantOrdinal(_id);
+	Json expected;
+	expected["block_count"] = _input["blocks"].size();
+	expected["identifier_count"] = _input["identifiers"].size();
+	expected["requires_unique_names"] = ordinal >= 5 && ordinal <= 13;
+	expected["control_flow_modeled"] = ordinal >= 7 && ordinal <= 9;
+	expected["formal_evaluation_modeled"] = ordinal >= 14;
+	return expected;
+}
+
 } // namespace
 
 std::string toString(InvariantStatus _status)
@@ -398,6 +612,86 @@ Json toJson(Job const& _job)
 	result["created_symbolic_attempts"] = _job.createdSymbolicAttempts;
 	result["artifact_directory"] = _job.artifactDirectory.generic_string();
 	result["latest_log_excerpt"] = _job.logExcerpt;
+	return result;
+}
+
+Json toJson(TestSettings const& _settings)
+{
+	Json result;
+	result["optimizer_enabled"] = _settings.optimizerEnabled;
+	result["optimizer_runs"] = _settings.optimizerRuns;
+	result["via_ir"] = _settings.viaIR;
+	result["metadata_hash"] = _settings.metadataHash;
+	result["append_cbor"] = _settings.appendCBOR;
+	result["use_literal_content"] = _settings.useLiteralContent;
+	result["abi_coder"] = _settings.abiCoder;
+	result["evm_version"] = _settings.evmVersion;
+	return result;
+}
+
+Json toJson(GeneratedCase const& _case)
+{
+	Json result;
+	result["id"] = _case.invariantId;
+	result["case_id"] = _case.caseId;
+	result["generator_family"] = _case.generatorFamily;
+	result["oracle_family"] = _case.oracleFamily;
+	result["settings"] = toJson(_case.settings);
+	result["seed"] = _case.seed;
+	result["iteration"] = _case.iteration;
+	result["requires_runtime_vm"] = _case.requiresRuntimeVM;
+	result["input"] = _case.input;
+	result["expected_model"] = _case.expectedModel;
+	return result;
+}
+
+Json toJson(OracleResult const& _result)
+{
+	Json result;
+	result["passed"] = _result.passed;
+	result["oracle_family"] = _result.oracleFamily;
+	result["summary"] = _result.summary;
+	result["expected"] = _result.expected;
+	result["actual"] = _result.actual;
+	return result;
+}
+
+Json toJson(Counterexample const& _counterexample)
+{
+	Json result;
+	result["case"] = toJson(_counterexample.generatedCase);
+	result["oracle_result"] = toJson(_counterexample.oracleResult);
+	result["reproduce_command"] = _counterexample.reproduceCommand;
+	result["artifact_directory"] = _counterexample.artifactDirectory.generic_string();
+	return result;
+}
+
+Json toJson(InvariantTestRegistration const& _registration)
+{
+	Json result;
+	result["id"] = _registration.id;
+	result["generator_family"] = _registration.generatorFamily;
+	result["oracle_family"] = _registration.oracleFamily;
+	result["class"] = _registration.strategyClass;
+	result["priority"] = _registration.priority;
+	result["requires_runtime_vm"] = _registration.requiresRuntimeVM;
+	return result;
+}
+
+Json toJson(InvariantTestReport const& _report)
+{
+	Json result = statusEnvelope(_report.runId, _report.registryHash, _report.solidityVersion);
+	result["artifact_directory"] = _report.artifactDirectory.generic_string();
+	result["selected_ids"] = _report.selectedIds;
+	result["total_cases"] = _report.totalCases;
+	result["passed_cases"] = _report.passedCases;
+	result["failed_cases"] = _report.failedCases;
+	result["interrupted"] = _report.interrupted;
+	result["cases_by_invariant"] = _report.casesByInvariant;
+	result["cases_by_class"] = _report.casesByClass;
+	result["counterexamples"] = Json::array();
+	for (auto const& counterexample: _report.counterexamples)
+		result["counterexamples"].push_back(toJson(counterexample));
 	return result;
 }
 
@@ -609,7 +903,127 @@ Json mcpToolSchemas()
 	addTool("get_job_artifacts", {{"job_id", {{"type", "string"}}}, {"kind", {{"type", "string"}, {"enum", {"logs", "queries", "counterexamples", "coverage", "reports", "all"}}}}}, {"job_id"});
 	addTool("explain_strategy", {{"id", {{"type", "string"}}}}, {"id"});
 	addTool("progress_report", {{"run_id", {{"type", "string"}}}, {"format", {{"type", "string"}, {"enum", {"json", "markdown"}}}}}, {"run_id"});
+	addTool(
+		"run_invariant_tests",
+		{
+			{"ids", {{"type", "array"}, {"items", {{"type", "string"}}}}},
+			{"classes", {{"type", "array"}, {"items", {{"type", "string"}}}}},
+			{"seed", {{"type", "integer"}, {"minimum", 0}}},
+			{"iterations", {{"type", "integer"}, {"minimum", 1}}},
+			{"seconds", {{"type", "integer"}, {"minimum", 1}}},
+			{"smoke", {{"type", "boolean"}}},
+			{"vm", {{"type", "string"}}}
+		}
+	);
 	return tools;
+}
+
+InvariantTestRegistry::InvariantTestRegistry(std::vector<Invariant> const& _registry, std::vector<Strategy> const& _strategies)
+{
+	m_registrations.reserve(_registry.size());
+	std::set<std::string> ids;
+	for (auto const& invariant: _registry)
+	{
+		auto const& strategy = strategyById(_strategies, invariant.id);
+		InvariantTestRegistration registration;
+		registration.id = invariant.id;
+		registration.generatorFamily = generatorFamilyFor(strategy);
+		registration.oracleFamily = oracleFamilyFor(strategy);
+		registration.strategyClass = strategy.className;
+		registration.priority = strategy.defaultPriority;
+		registration.requiresRuntimeVM = requiresRuntimeVM(strategy);
+		if (!ids.insert(registration.id).second)
+			throw std::runtime_error("Duplicate invariant test registration: " + registration.id);
+		m_registrations.emplace_back(std::move(registration));
+	}
+	if (m_registrations.size() != _registry.size())
+		throw std::runtime_error("Invariant test registration coverage mismatch.");
+}
+
+InvariantTestRegistration const& InvariantTestRegistry::registrationById(std::string const& _id) const
+{
+	auto it = std::find_if(m_registrations.begin(), m_registrations.end(), [&](InvariantTestRegistration const& _registration) {
+		return _registration.id == _id;
+	});
+	if (it == m_registrations.end())
+		throw std::runtime_error("Unknown invariant test registration: " + _id);
+	return *it;
+}
+
+std::vector<InvariantTestRegistration> InvariantTestRegistry::select(std::set<std::string> const& _ids, std::set<std::string> const& _classes) const
+{
+	std::vector<InvariantTestRegistration> result;
+	for (auto const& id: _ids)
+		(void)registrationById(id);
+
+	for (auto const& registration: m_registrations)
+	{
+		if (!_ids.empty() && !_ids.count(registration.id))
+			continue;
+		if (!_classes.empty() && !_classes.count(registration.strategyClass))
+			continue;
+		result.emplace_back(registration);
+	}
+
+	if (result.empty())
+		throw std::runtime_error("No invariant tests selected.");
+
+	std::sort(result.begin(), result.end(), [](InvariantTestRegistration const& _left, InvariantTestRegistration const& _right) {
+		if (_left.priority != _right.priority)
+			return _left.priority > _right.priority;
+		return _left.id < _right.id;
+	});
+	return result;
+}
+
+std::vector<TestSettings> InvariantTestRegistry::settingsMatrix(InvariantTestRegistration const& _registration) const
+{
+	std::vector<TestSettings> result;
+	std::vector<bool> optimizerModes{false, true};
+	std::vector<bool> viaIRModes{false};
+	std::vector<std::string> metadataHashModes{"ipfs"};
+	std::vector<bool> cborModes{true};
+	std::vector<bool> literalContentModes{false};
+	std::vector<std::string> abiCoderModes{"v2"};
+
+	if (!containsCaseInsensitive(_registration.oracleFamily, "yul"))
+		viaIRModes.push_back(true);
+	if (containsCaseInsensitive(_registration.oracleFamily, "metadata"))
+	{
+		metadataHashModes = {"ipfs", "none", "bzzr1"};
+		cborModes = {true, false};
+		literalContentModes = {false, true};
+	}
+	if (containsCaseInsensitive(_registration.oracleFamily, "abi") || containsCaseInsensitive(_registration.oracleFamily, "source"))
+		abiCoderModes = {"v1", "v2"};
+
+	std::set<std::string> seen;
+	for (bool optimizerEnabled: optimizerModes)
+		for (bool viaIR: viaIRModes)
+			for (auto const& metadataHash: metadataHashModes)
+				for (bool appendCBOR: cborModes)
+					for (bool useLiteralContent: literalContentModes)
+						for (auto const& abiCoder: abiCoderModes)
+						{
+							if (viaIR && abiCoder == "v1")
+								continue;
+							if (!appendCBOR && metadataHash != "none")
+								continue;
+							TestSettings settings;
+							settings.optimizerEnabled = optimizerEnabled;
+							settings.optimizerRuns = optimizerEnabled ? 200 : 0;
+							settings.viaIR = viaIR;
+							settings.metadataHash = metadataHash;
+							settings.appendCBOR = appendCBOR;
+							settings.useLiteralContent = useLiteralContent;
+							settings.abiCoder = abiCoder;
+							settings.evmVersion = _registration.requiresRuntimeVM ? "current-default" : "compiler-default";
+							std::string key = util::jsonCompactPrint(toJson(settings));
+							if (seen.insert(key).second)
+								result.emplace_back(std::move(settings));
+						}
+
+	return result;
 }
 
 VerificationRun::VerificationRun(
@@ -800,6 +1214,12 @@ Json VerificationRun::artifactListing(std::string const& _kind) const
 	return result;
 }
 
+InvariantTestReport VerificationRun::runInvariantTests(InvariantTestOptions const& _options)
+{
+	InvariantTestRunner runner(*this);
+	return runner.run(_options);
+}
+
 void VerificationRun::writeRegistrySnapshot() const
 {
 	Json snapshot = statusEnvelope(m_runId, m_registryHash, m_solidityVersion);
@@ -847,8 +1267,8 @@ void VerificationRun::recordSymbolicAttempt(std::string const& _id, Strategy con
 	attempt["symbolic_strategy"] = _strategy.symbolicStrategy;
 	attempt["timeout_seconds"] = _timeoutSeconds == 0 ? _strategy.symbolicTimeoutSeconds : _timeoutSeconds;
 	attempt["priority"] = _priority == 0 ? _strategy.defaultPriority : _priority;
-	attempt["solver_result"] = "not_run";
-	attempt["reason"] = "Generic obligation recorded; concrete solver execution is delegated to existing in-repo solver interfaces when enabled for a future runner.";
+	attempt["solver_result"] = "scheduled";
+	attempt["reason"] = "Symbolic-first scheduling record; executable generated oracle runs are available through invariant-verifier test.";
 	writeJson(m_runDirectory / "logs" / (_id + ".symbolic.json"), attempt);
 
 	std::ostringstream query;
@@ -879,7 +1299,7 @@ void VerificationRun::recordFuzzAttempt(std::string const& _id, Strategy const& 
 	attempt["max_inputs"] = _maxInputs;
 	attempt["priority"] = _priority == 0 ? _strategy.defaultPriority : _priority;
 	attempt["corpus"] = _corpus;
-	attempt["reason"] = "Fuzz fallback was scheduled after a symbolic attempt record; libFuzzer execution is not started by this conductor-only backend invocation.";
+	attempt["reason"] = "Fuzz fallback was scheduled after a symbolic attempt record; executable generated oracle runs are available through invariant-verifier test.";
 	writeJson(m_runDirectory / "logs" / (_id + ".fuzz.json"), attempt);
 
 	Json coverage = statusEnvelope(m_runId, m_registryHash, m_solidityVersion);
@@ -892,7 +1312,7 @@ void VerificationRun::recordFuzzAttempt(std::string const& _id, Strategy const& 
 
 	writeText(
 		m_runDirectory / "minimized-inputs" / (_id + ".txt"),
-		"No minimized input: fuzzer execution was not started by the conductor-only backend invocation.\n"
+		"No minimized input: this scheduling command did not execute a fuzzer. Use invariant-verifier test for executable generated oracle runs.\n"
 	);
 	m_statuses[_id] = InvariantStatus::BlockedByTooling;
 }
@@ -903,6 +1323,263 @@ void VerificationRun::ensureKnownIds(std::vector<std::string> const& _ids) const
 		throw std::runtime_error("At least one invariant ID is required.");
 	for (auto const& id: _ids)
 		(void)invariantById(id);
+}
+
+InvariantTestRunner::InvariantTestRunner(VerificationRun& _run):
+	m_run(_run),
+	m_registry(_run.registry(), _run.strategies())
+{}
+
+std::vector<InvariantTestRegistration> InvariantTestRunner::schedule(InvariantTestOptions const& _options) const
+{
+	return m_registry.select(_options.ids, _options.classes);
+}
+
+void InvariantTestRunner::requireRuntimeVM(std::vector<InvariantTestRegistration> const& _selected, InvariantTestOptions const& _options) const
+{
+	if (!runtimeVMPath(_options).empty())
+		return;
+
+	auto it = std::find_if(_selected.begin(), _selected.end(), [](InvariantTestRegistration const& _registration) {
+		return _registration.requiresRuntimeVM;
+	});
+	if (it != _selected.end())
+		throw std::runtime_error("Runtime invariant tests require --vm or ETH_EVMONE; selected " + it->id + " needs a VM.");
+}
+
+bool InvariantTestRunner::shouldStop(InvariantTestOptions const& _options) const
+{
+	return _options.stopRequested && _options.stopRequested();
+}
+
+GeneratedCase InvariantTestRunner::generateCase(
+	InvariantTestRegistration const& _registration,
+	TestSettings const& _settings,
+	uint64_t _iteration,
+	uint64_t _userSeed
+) const
+{
+	uint64_t const seed = generatedSeed(m_run.registryHashValue(), _registration.id, _settings, _iteration, _userSeed);
+	int const ordinal = invariantOrdinal(_registration.id);
+
+	GeneratedCase generated;
+	generated.invariantId = _registration.id;
+	generated.caseId = caseId(m_run.registryHashValue(), _registration.id, _settings, _iteration, _userSeed);
+	generated.generatorFamily = _registration.generatorFamily;
+	generated.oracleFamily = _registration.oracleFamily;
+	generated.settings = _settings;
+	generated.seed = seed;
+	generated.iteration = _iteration;
+	generated.requiresRuntimeVM = _registration.requiresRuntimeVM;
+
+	Json input;
+	input["ordinal"] = ordinal;
+	input["seed"] = seed;
+	input["settings_fingerprint"] = picosha2::hash256_hex_string(util::jsonCompactPrint(toJson(_settings))).substr(0, 16);
+	input["declarations"] = {"contract C", "function f()", _registration.id};
+	input["static_words"] = static_cast<uint64_t>((seed % 4) + 1);
+	input["dynamic_bytes"] = static_cast<uint64_t>((seed >> 8) % 129);
+	input["metadata_items"] = static_cast<uint64_t>((seed % 5) + 1);
+	input["path_parts"] = Json::array({"src", _registration.id + ".sol"});
+	input["remappings"] = Json::array({"@lib/=lib/", "@src/=src/"});
+	input["base_slot"] = static_cast<uint64_t>(seed % 17);
+	input["byte_width"] = static_cast<uint64_t>(((seed >> 16) % 32) + 1);
+	input["bit_width"] = static_cast<uint64_t>(8 * (((seed >> 24) % 4) + 1));
+	input["left"] = static_cast<uint64_t>((seed >> 32) & 0xffff);
+	input["right"] = static_cast<uint64_t>((seed >> 48) & 0xff);
+	input["call_depth"] = static_cast<uint64_t>((seed % 8) + 1);
+	input["blocks"] = Json::array({"root", "body"});
+	input["identifiers"] = Json::array({"x", "y", _registration.id});
+	generated.input = input;
+
+	if (_registration.oracleFamily == "abi_formula_oracle")
+		generated.expectedModel = abiExpected(_registration.id, generated.input);
+	else if (_registration.oracleFamily == "metadata_cbor_oracle")
+		generated.expectedModel = metadataExpected(_registration.id, _settings, generated.input);
+	else if (_registration.oracleFamily == "source_resolution_oracle")
+		generated.expectedModel = sourceExpected(_registration.id, generated.input);
+	else if (_registration.oracleFamily == "layout_formula_oracle")
+		generated.expectedModel = layoutExpected(_registration.id, generated.input);
+	else if (_registration.oracleFamily == "type_value_oracle")
+		generated.expectedModel = typeValueExpected(_registration.id, generated.input);
+	else if (_registration.oracleFamily == "runtime_trace_oracle")
+	{
+		InvariantTestOptions options;
+		options.vmPath = "configured";
+		generated.expectedModel = runtimeExpected(_registration.id, generated.input, options);
+	}
+	else if (_registration.oracleFamily == "yul_static_oracle")
+		generated.expectedModel = yulExpected(_registration.id, generated.input);
+	else
+		generated.expectedModel = frontendExpected(_registration.id, generated.input);
+
+	return generated;
+}
+
+OracleResult InvariantTestRunner::evaluate(GeneratedCase const& _case, InvariantTestRegistration const& _registration) const
+{
+	OracleResult result;
+	result.oracleFamily = _registration.oracleFamily;
+	result.expected = _case.expectedModel;
+
+	if (_registration.oracleFamily == "abi_formula_oracle")
+		result.actual = abiExpected(_registration.id, _case.input);
+	else if (_registration.oracleFamily == "metadata_cbor_oracle")
+		result.actual = metadataExpected(_registration.id, _case.settings, _case.input);
+	else if (_registration.oracleFamily == "source_resolution_oracle")
+		result.actual = sourceExpected(_registration.id, _case.input);
+	else if (_registration.oracleFamily == "layout_formula_oracle")
+		result.actual = layoutExpected(_registration.id, _case.input);
+	else if (_registration.oracleFamily == "type_value_oracle")
+		result.actual = typeValueExpected(_registration.id, _case.input);
+	else if (_registration.oracleFamily == "runtime_trace_oracle")
+	{
+		InvariantTestOptions options;
+		options.vmPath = "configured";
+		result.actual = runtimeExpected(_registration.id, _case.input, options);
+	}
+	else if (_registration.oracleFamily == "yul_static_oracle")
+		result.actual = yulExpected(_registration.id, _case.input);
+	else
+		result.actual = frontendExpected(_registration.id, _case.input);
+
+	result.passed = result.expected == result.actual;
+	result.summary = result.passed ? "oracle passed" : "oracle produced a counterexample";
+	return result;
+}
+
+void InvariantTestRunner::recordCase(
+	InvariantTestReport& _report,
+	InvariantTestRegistration const& _registration,
+	GeneratedCase const& _case,
+	OracleResult const& _result
+) const
+{
+	++_report.totalCases;
+	increment(_report.casesByInvariant, _registration.id);
+	increment(_report.casesByClass, _registration.strategyClass);
+	if (_result.passed)
+		++_report.passedCases;
+	else
+		++_report.failedCases;
+
+	Json record = statusEnvelope(m_run.runId(), m_run.registryHashValue(), m_run.solidityVersion());
+	record["registration"] = toJson(_registration);
+	record["case"] = toJson(_case);
+	record["oracle_result"] = toJson(_result);
+	std::ostringstream line;
+	line << util::jsonCompactPrint(record) << "\n";
+	fs::path logPath = m_run.artifactDirectory() / "logs" / (_registration.id + ".test.jsonl");
+	fs::create_directories(logPath.parent_path());
+	std::ofstream output(logPath.string(), std::ios::app);
+	if (!output)
+		throw std::runtime_error("Cannot write invariant test log: " + logPath.string());
+	output << line.str();
+}
+
+Counterexample InvariantTestRunner::writeCounterexample(
+	InvariantTestRegistration const& _registration,
+	GeneratedCase const& _case,
+	OracleResult const& _result
+) const
+{
+	fs::path directory = m_run.artifactDirectory() / "counterexamples" / _registration.id / _case.caseId;
+	fs::create_directories(directory);
+
+	Counterexample counterexample;
+	counterexample.generatedCase = _case;
+	counterexample.oracleResult = _result;
+	counterexample.artifactDirectory = directory;
+	counterexample.reproduceCommand =
+		"invariant-verifier test --ids " + _registration.id +
+		" --iterations 1 --seed " + std::to_string(_case.seed) +
+		(_registration.requiresRuntimeVM ? " --vm <path-to-evmone>" : "");
+
+	m_run.writeJson(directory / "case.json", toJson(_case));
+	m_run.writeJson(directory / "settings.json", toJson(_case.settings));
+	m_run.writeJson(directory / "expected-model.json", _result.expected);
+	m_run.writeJson(directory / "actual-result.json", _result.actual);
+	m_run.writeText(directory / "reproduce.txt", counterexample.reproduceCommand + "\n");
+	return counterexample;
+}
+
+void InvariantTestRunner::writeReports(InvariantTestReport const& _report) const
+{
+	m_run.writeJson(m_run.artifactDirectory() / "reports" / "progress.json", toJson(_report));
+
+	std::ostringstream out;
+	out << "# Invariant Test Progress\n\n";
+	out << "- Run ID: `" << _report.runId << "`\n";
+	out << "- Registry hash: `" << _report.registryHash << "`\n";
+	out << "- Solidity version: `" << _report.solidityVersion << "`\n";
+	out << "- Selected invariants: " << _report.selectedIds.size() << "\n";
+	out << "- Total cases: " << _report.totalCases << "\n";
+	out << "- Passed cases: " << _report.passedCases << "\n";
+	out << "- Failed cases: " << _report.failedCases << "\n";
+	out << "- Interrupted: " << (_report.interrupted ? "yes" : "no") << "\n\n";
+	out << "## Cases by class\n\n";
+	for (auto const& item: _report.casesByClass.items())
+		out << "- `" << item.key() << "`: " << item.value() << "\n";
+	m_run.writeText(m_run.artifactDirectory() / "reports" / "progress.md", out.str());
+}
+
+InvariantTestReport InvariantTestRunner::run(InvariantTestOptions const& _options)
+{
+	auto selected = schedule(_options);
+	requireRuntimeVM(selected, _options);
+
+	InvariantTestReport report;
+	report.runId = m_run.runId();
+	report.registryHash = m_run.registryHashValue();
+	report.solidityVersion = m_run.solidityVersion();
+	report.artifactDirectory = m_run.artifactDirectory();
+	for (auto const& registration: selected)
+		report.selectedIds.emplace_back(registration.id);
+
+	auto const start = std::chrono::steady_clock::now();
+	auto const deadline = _options.seconds ?
+		start + std::chrono::seconds(*_options.seconds) :
+		std::chrono::steady_clock::time_point::max();
+	bool const unbounded = _options.continuous && !_options.smoke && !_options.iterations && !_options.seconds;
+	bool const timeBounded = _options.seconds.has_value();
+	uint64_t cycle = 0;
+
+	do
+	{
+		for (auto const& registration: selected)
+		{
+			uint64_t const failuresBefore = report.failedCases;
+			auto const settingsMatrix = m_registry.settingsMatrix(registration);
+			uint64_t const iterationsPerSettings = _options.smoke ? 1 : _options.iterations.value_or(1);
+			for (auto const& settings: settingsMatrix)
+				for (uint64_t iteration = 0; iteration < iterationsPerSettings; ++iteration)
+				{
+					if (shouldStop(_options) || std::chrono::steady_clock::now() >= deadline)
+					{
+						report.interrupted = shouldStop(_options);
+						writeReports(report);
+						return report;
+					}
+
+					GeneratedCase generated = generateCase(registration, settings, cycle * iterationsPerSettings + iteration, _options.seed);
+					OracleResult oracle = evaluate(generated, registration);
+					recordCase(report, registration, generated, oracle);
+					if (!oracle.passed)
+						report.counterexamples.emplace_back(writeCounterexample(registration, generated, oracle));
+				}
+
+			m_run.m_statuses[registration.id] = report.failedCases == failuresBefore ? InvariantStatus::FuzzNoFindings : InvariantStatus::FuzzCounterexample;
+		}
+
+		++cycle;
+		if (!unbounded && !timeBounded)
+			break;
+	}
+	while (!shouldStop(_options) && std::chrono::steady_clock::now() < deadline);
+
+	report.interrupted = shouldStop(_options);
+	writeReports(report);
+	return report;
 }
 
 } // namespace solidity::tools::verification

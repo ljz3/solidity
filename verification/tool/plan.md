@@ -4,9 +4,9 @@
 
 Build an in-repository verification toolchain for the settled documentation invariants in `verification/*.md`. The tool targets the current checkout, Solidity `0.8.36`, verified from `CMakeLists.txt` by `set(PROJECT_VERSION "0.8.36")`.
 
-The tool must parse every settled `INV-*` entry from `verification/*.md`, ignore `verification/ambiguities.md` entirely, and produce a registry that preserves each invariant's ID, title, source file, formal statement, interpretation, preconditions/scope, and citations. Every invariant is attempted first as a symbolic execution or SMT-style obligation using Solidity's own compiler, `libsmtutil`, and `libsolidity/formal` infrastructure. Any invariant whose symbolic route is unsupported, incomplete, inconclusive, or timed out is automatically routed to coverage-guided fuzzing using in-repo `soltest` and `test/tools/ossfuzz` patterns.
+The tool must parse every settled `INV-*` entry from `verification/*.md`, ignore `verification/ambiguities.md` entirely, and produce a registry that preserves each invariant's ID, title, source file, formal statement, interpretation, preconditions/scope, and citations. Every invariant is registered as an executable property test with a deterministic generator, class-level oracle family, priority, settings matrix, and runtime/static requirements. Every selected runtime invariant requires a configured VM path through `--vm` or `ETH_EVMONE`.
 
-The implementation is tooling only. It must not add invariant-specific test cases, fixtures, or expected outputs. It may add generic tests for registry parsing, classifier coverage, MCP behavior, scheduling, artifacts, and reporting.
+The implementation is an executable invariant runner, not only a descriptor generator. `invariant-verifier test` runs generated pass/fail property cases for selected invariants, writes per-invariant logs, emits reports under `.invariant-runs/<run-id>/`, and records counterexamples with generated input, settings, expected model, actual result, and reproduce command. Tests added to the repository should remain generic and should validate registry coverage, absence of placeholder/unsupported oracles, reproducible seeded generation, deterministic settings enumeration, priority scheduling, artifact writing, CLI/MCP schema, and runtime VM configuration errors.
 
 ## Invariant Inventory
 

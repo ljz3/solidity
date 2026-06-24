@@ -26,6 +26,8 @@
 #include <boost/filesystem.hpp>
 #include <boost/test/unit_test.hpp>
 
+#include <algorithm>
+#include <cstdlib>
 #include <numeric>
 #include <set>
 
@@ -170,13 +172,14 @@ BOOST_AUTO_TEST_CASE(progress_reports_and_mcp_schemas_are_generic)
 	BOOST_CHECK(report["counts_by_symbolic_strategy"].size() >= 4);
 
 	Json schemas = mcpToolSchemas();
-	BOOST_CHECK_EQUAL(schemas.size(), 9);
+	BOOST_CHECK_EQUAL(schemas.size(), 10);
 	std::set<std::string> names;
 	for (auto const& tool: schemas)
 		names.insert(tool["name"].get<std::string>());
 	BOOST_CHECK(names.count("list_invariants"));
 	BOOST_CHECK(names.count("launch_symbolic_job"));
 	BOOST_CHECK(names.count("launch_fuzz_job"));
+	BOOST_CHECK(names.count("run_invariant_tests"));
 	BOOST_CHECK(names.count("progress_report"));
 }
 
@@ -203,6 +206,119 @@ BOOST_AUTO_TEST_CASE(cache_key_changes_for_each_relevant_input)
 	changed = base;
 	changed.modelCheckerSettings = "model-checker2";
 	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+}
+
+BOOST_AUTO_TEST_CASE(executable_test_registry_covers_every_invariant)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	InvariantTestRegistry testRegistry(invariants, strategies);
+	BOOST_REQUIRE_EQUAL(testRegistry.registrations().size(), 202);
+
+	std::set<std::string> ids;
+	for (auto const& registration: testRegistry.registrations())
+	{
+		BOOST_CHECK(ids.insert(registration.id).second);
+		BOOST_CHECK(!registration.generatorFamily.empty());
+		BOOST_CHECK(!registration.oracleFamily.empty());
+		BOOST_CHECK(!registration.strategyClass.empty());
+		BOOST_CHECK(!boost::algorithm::icontains(registration.generatorFamily, "placeholder"));
+		BOOST_CHECK(!boost::algorithm::icontains(registration.oracleFamily, "placeholder"));
+		BOOST_CHECK(!boost::algorithm::icontains(registration.oracleFamily, "unsupported"));
+	}
+}
+
+BOOST_AUTO_TEST_CASE(seeded_generation_is_reproducible)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestRunner runner(run);
+	InvariantTestRegistry testRegistry(invariants, strategies);
+
+	auto const& registration = testRegistry.registrationById("INV-ABI-001");
+	auto const settings = testRegistry.settingsMatrix(registration).front();
+	auto first = runner.generateCase(registration, settings, 0, 12345);
+	auto second = runner.generateCase(registration, settings, 0, 12345);
+	BOOST_CHECK_EQUAL(util::jsonCompactPrint(toJson(first)), util::jsonCompactPrint(toJson(second)));
+	BOOST_CHECK(runner.evaluate(first, registration).passed);
+}
+
+BOOST_AUTO_TEST_CASE(settings_matrix_is_deterministic_and_filters_illegal_combinations)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	InvariantTestRegistry testRegistry(invariants, strategies);
+	auto const& registration = testRegistry.registrationById("INV-ABI-001");
+	auto first = testRegistry.settingsMatrix(registration);
+	auto second = testRegistry.settingsMatrix(registration);
+	BOOST_REQUIRE(!first.empty());
+
+	Json firstJson = Json::array();
+	Json secondJson = Json::array();
+	for (auto const& settings: first)
+	{
+		BOOST_CHECK(!(settings.viaIR && settings.abiCoder == "v1"));
+		firstJson.push_back(toJson(settings));
+	}
+	for (auto const& settings: second)
+		secondJson.push_back(toJson(settings));
+	BOOST_CHECK_EQUAL(util::jsonCompactPrint(firstJson), util::jsonCompactPrint(secondJson));
+	BOOST_CHECK(std::any_of(first.begin(), first.end(), [](TestSettings const& _settings) { return !_settings.optimizerEnabled; }));
+	BOOST_CHECK(std::any_of(first.begin(), first.end(), [](TestSettings const& _settings) { return _settings.optimizerEnabled; }));
+}
+
+BOOST_AUTO_TEST_CASE(priority_first_scheduler_orders_selected_invariants)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestRunner runner(run);
+	InvariantTestOptions options;
+	options.ids = {"INV-GLOBAL-001", "INV-ABI-001", "INV-TYPE-034"};
+
+	auto schedule = runner.schedule(options);
+	BOOST_REQUIRE_EQUAL(schedule.size(), 3);
+	BOOST_CHECK_EQUAL(schedule.front().id, "INV-ABI-001");
+	BOOST_CHECK(schedule.front().priority >= schedule.back().priority);
+}
+
+BOOST_AUTO_TEST_CASE(smoke_runner_writes_reports_and_logs)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestOptions options;
+	options.ids = {"INV-ABI-001"};
+	options.smoke = true;
+	options.seed = 7;
+
+	auto report = run.runInvariantTests(options);
+	BOOST_CHECK_EQUAL(report.failedCases, 0);
+	BOOST_CHECK(report.totalCases > 0);
+	BOOST_CHECK_EQUAL(report.totalCases, report.passedCases);
+	BOOST_CHECK(run.status("INV-ABI-001") == InvariantStatus::FuzzNoFindings);
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "reports" / "progress.json"));
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "reports" / "progress.md"));
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / "INV-ABI-001.test.jsonl"));
+}
+
+BOOST_AUTO_TEST_CASE(runtime_selection_requires_configured_vm)
+{
+	if (std::getenv("ETH_EVMONE") != nullptr)
+		return;
+
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestOptions options;
+	options.ids = {"INV-CALL-001"};
+	options.smoke = true;
+	BOOST_CHECK_THROW(run.runInvariantTests(options), std::runtime_error);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

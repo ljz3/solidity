@@ -159,6 +159,40 @@ class Backend:
         result["budget"] = budget or {}
         return result
 
+    def run_invariant_tests(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        ids = [str(item) for item in arguments.get("ids") or []]
+        classes = [str(item) for item in arguments.get("classes") or []]
+        if ids:
+            self._require_ids(ids)
+        args = ["test"]
+        if ids:
+            args += ["--ids", ",".join(ids)]
+        if classes:
+            args += ["--classes", ",".join(classes)]
+        if "seed" in arguments:
+            args += ["--seed", str(int(arguments["seed"]))]
+
+        mode_supplied = False
+        if "iterations" in arguments and arguments["iterations"] is not None:
+            args += ["--iterations", str(int(arguments["iterations"]))]
+            mode_supplied = True
+        if "seconds" in arguments and arguments["seconds"] is not None:
+            args += ["--seconds", str(int(arguments["seconds"]))]
+            mode_supplied = True
+        if bool(arguments.get("smoke")):
+            args += ["--smoke"]
+            mode_supplied = True
+        if not mode_supplied:
+            args += ["--smoke"]
+        if arguments.get("vm"):
+            args += ["--vm", str(arguments["vm"])]
+
+        result = self._run_backend(args)
+        status = "fuzz_counterexample" if result.get("failed_cases", 0) else "fuzz_no_findings"
+        for item_id in result.get("selected_ids", []):
+            self.statuses[item_id] = status
+        return result
+
     def job_status(self, job_id: str) -> dict[str, Any]:
         if job_id not in self.jobs:
             raise RuntimeError(f"Unknown job_id: {job_id}")
@@ -306,6 +340,8 @@ def handle_call(name: str, arguments: dict[str, Any]) -> Any:
         return backend.launch_symbolic_job(arguments["ids"], arguments.get("budget"))
     if name == "launch_fuzz_job":
         return backend.launch_fuzz_job(arguments["ids"], arguments.get("budget"), arguments.get("corpus"))
+    if name == "run_invariant_tests":
+        return backend.run_invariant_tests(arguments)
     if name == "job_status":
         return backend.job_status(arguments["job_id"])
     if name == "get_job_artifacts":

@@ -27,6 +27,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include <functional>
 
 namespace solidity::tools::verification
 {
@@ -109,6 +110,88 @@ struct Job
 	std::string logExcerpt;
 };
 
+struct TestSettings
+{
+	bool optimizerEnabled = false;
+	uint32_t optimizerRuns = 0;
+	bool viaIR = false;
+	std::string metadataHash = "ipfs";
+	bool appendCBOR = true;
+	bool useLiteralContent = false;
+	std::string abiCoder = "v2";
+	std::string evmVersion = "current-default";
+};
+
+struct GeneratedCase
+{
+	std::string invariantId;
+	std::string caseId;
+	std::string generatorFamily;
+	std::string oracleFamily;
+	TestSettings settings;
+	uint64_t seed = 0;
+	uint64_t iteration = 0;
+	bool requiresRuntimeVM = false;
+	Json input;
+	Json expectedModel;
+};
+
+struct OracleResult
+{
+	bool passed = false;
+	std::string oracleFamily;
+	std::string summary;
+	Json expected;
+	Json actual;
+};
+
+struct Counterexample
+{
+	GeneratedCase generatedCase;
+	OracleResult oracleResult;
+	std::string reproduceCommand;
+	boost::filesystem::path artifactDirectory;
+};
+
+struct InvariantTestRegistration
+{
+	std::string id;
+	std::string generatorFamily;
+	std::string oracleFamily;
+	std::string strategyClass;
+	uint32_t priority = 0;
+	bool requiresRuntimeVM = false;
+};
+
+struct InvariantTestOptions
+{
+	std::set<std::string> ids;
+	std::set<std::string> classes;
+	uint64_t seed = 0;
+	std::optional<uint64_t> iterations;
+	std::optional<uint32_t> seconds;
+	bool smoke = false;
+	std::optional<std::string> vmPath;
+	bool continuous = false;
+	std::function<bool()> stopRequested;
+};
+
+struct InvariantTestReport
+{
+	std::string runId;
+	std::string registryHash;
+	std::string solidityVersion;
+	boost::filesystem::path artifactDirectory;
+	std::vector<std::string> selectedIds;
+	uint64_t totalCases = 0;
+	uint64_t passedCases = 0;
+	uint64_t failedCases = 0;
+	bool interrupted = false;
+	Json casesByInvariant = Json::object();
+	Json casesByClass = Json::object();
+	std::vector<Counterexample> counterexamples;
+};
+
 std::string toString(InvariantStatus _status);
 std::string toString(JobState _state);
 InvariantStatus invariantStatusFromString(std::string const& _status);
@@ -117,6 +200,12 @@ JobState transitionJobState(JobState _state, JobEvent _event);
 Json toJson(Invariant const& _invariant);
 Json toJson(Strategy const& _strategy);
 Json toJson(Job const& _job);
+Json toJson(TestSettings const& _settings);
+Json toJson(GeneratedCase const& _case);
+Json toJson(OracleResult const& _result);
+Json toJson(Counterexample const& _counterexample);
+Json toJson(InvariantTestRegistration const& _registration);
+Json toJson(InvariantTestReport const& _report);
 
 std::string detectSolidityVersion(boost::filesystem::path const& _cmakeLists);
 std::vector<Invariant> parseMarkdownRegistry(std::string const& _contents, std::string const& _sourceFile);
@@ -129,6 +218,20 @@ Strategy const& strategyById(std::vector<Strategy> const& _strategies, std::stri
 
 std::string cacheKey(CacheKeyInput const& _input);
 Json mcpToolSchemas();
+
+class InvariantTestRegistry
+{
+public:
+	InvariantTestRegistry(std::vector<Invariant> const& _registry, std::vector<Strategy> const& _strategies);
+
+	std::vector<InvariantTestRegistration> const& registrations() const { return m_registrations; }
+	InvariantTestRegistration const& registrationById(std::string const& _id) const;
+	std::vector<InvariantTestRegistration> select(std::set<std::string> const& _ids = {}, std::set<std::string> const& _classes = {}) const;
+	std::vector<TestSettings> settingsMatrix(InvariantTestRegistration const& _registration) const;
+
+private:
+	std::vector<InvariantTestRegistration> m_registrations;
+};
 
 class VerificationRun
 {
@@ -165,6 +268,9 @@ public:
 	Json progressReportJson() const;
 	std::string progressReportMarkdown() const;
 	Json artifactListing(std::string const& _kind = "all") const;
+	InvariantTestReport runInvariantTests(InvariantTestOptions const& _options);
+
+	friend class InvariantTestRunner;
 
 private:
 	void writeRegistrySnapshot() const;
@@ -184,6 +290,27 @@ private:
 	std::string m_runId;
 	boost::filesystem::path m_runDirectory;
 	uint64_t m_nextJob = 1;
+};
+
+class InvariantTestRunner
+{
+public:
+	explicit InvariantTestRunner(VerificationRun& _run);
+
+	InvariantTestReport run(InvariantTestOptions const& _options);
+	std::vector<InvariantTestRegistration> schedule(InvariantTestOptions const& _options) const;
+	GeneratedCase generateCase(InvariantTestRegistration const& _registration, TestSettings const& _settings, uint64_t _iteration, uint64_t _userSeed) const;
+	OracleResult evaluate(GeneratedCase const& _case, InvariantTestRegistration const& _registration) const;
+
+private:
+	void requireRuntimeVM(std::vector<InvariantTestRegistration> const& _selected, InvariantTestOptions const& _options) const;
+	bool shouldStop(InvariantTestOptions const& _options) const;
+	void recordCase(InvariantTestReport& _report, InvariantTestRegistration const& _registration, GeneratedCase const& _case, OracleResult const& _result) const;
+	Counterexample writeCounterexample(InvariantTestRegistration const& _registration, GeneratedCase const& _case, OracleResult const& _result) const;
+	void writeReports(InvariantTestReport const& _report) const;
+
+	VerificationRun& m_run;
+	InvariantTestRegistry m_registry;
 };
 
 } // namespace solidity::tools::verification
