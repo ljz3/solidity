@@ -1,0 +1,210 @@
+/*
+	This file is part of solidity.
+
+	solidity is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+
+	solidity is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+
+	You should have received a copy of the GNU General Public License
+	along with solidity.  If not, see <http://www.gnu.org/licenses/>.
+*/
+// SPDX-License-Identifier: GPL-3.0
+
+#include <tools/verification/VerificationTool.h>
+
+#include <test/Common.h>
+
+#include <libsolutil/TemporaryDirectory.h>
+
+#include <boost/algorithm/string/predicate.hpp>
+#include <boost/filesystem.hpp>
+#include <boost/test/unit_test.hpp>
+
+#include <numeric>
+#include <set>
+
+using namespace solidity::tools::verification;
+namespace fs = boost::filesystem;
+
+namespace solidity::test
+{
+
+BOOST_AUTO_TEST_SUITE(VerificationTool, *boost::unit_test::label("nooptions"))
+
+namespace
+{
+
+fs::path repoRoot()
+{
+	return CommonOptions::get().testPath.parent_path();
+}
+
+std::vector<Invariant> registry()
+{
+	return loadRegistry(repoRoot() / "verification");
+}
+
+}
+
+BOOST_AUTO_TEST_CASE(registry_loader_loads_settled_invariants)
+{
+	auto invariants = registry();
+	BOOST_REQUIRE_EQUAL(invariants.size(), 202);
+	BOOST_CHECK_EQUAL(detectSolidityVersion(repoRoot() / "CMakeLists.txt"), "0.8.36");
+
+	std::set<std::string> ids;
+	for (auto const& invariant: invariants)
+	{
+		BOOST_CHECK(ids.insert(invariant.id).second);
+		BOOST_CHECK(boost::algorithm::starts_with(invariant.id, "INV-"));
+		BOOST_CHECK(!boost::algorithm::contains(invariant.sourceFile, "ambiguities.md"));
+		BOOST_CHECK(!invariant.title.empty());
+		BOOST_CHECK(!invariant.formalStatement.empty());
+		BOOST_CHECK(!invariant.interpretation.empty());
+		BOOST_CHECK(!invariant.preconditionsScope.empty());
+		BOOST_CHECK(!invariant.citations.empty());
+		BOOST_CHECK(invariant.sourceLine > 0);
+	}
+}
+
+BOOST_AUTO_TEST_CASE(registry_loader_rejects_non_settled_or_malformed_input)
+{
+	BOOST_CHECK_THROW(parseMarkdownRegistry("", "verification/ambiguities.md"), std::runtime_error);
+	BOOST_CHECK_THROW(
+		parseMarkdownRegistry(
+			"### AMB-ABI-001 - Ambiguous\n"
+			"- Formal statement: x\n"
+			"- Interpretation: x\n"
+			"- Preconditions/scope: x\n"
+			"- Citations: x\n",
+			"verification/synthetic.md"
+		),
+		std::runtime_error
+	);
+	BOOST_CHECK_THROW(
+		parseMarkdownRegistry(
+			"### INV-UNKNOWN-001 - Unknown Prefix\n"
+			"- Formal statement: x\n"
+			"- Interpretation: x\n"
+			"- Preconditions/scope: x\n"
+			"- Citations: x\n",
+			"verification/synthetic.md"
+		),
+		std::runtime_error
+	);
+	BOOST_CHECK_THROW(
+		parseMarkdownRegistry(
+			"### INV-ABI-001 - Missing Field\n"
+			"- Formal statement: x\n"
+			"- Interpretation: x\n"
+			"- Preconditions/scope: x\n",
+			"verification/synthetic.md"
+		),
+		std::runtime_error
+	);
+}
+
+BOOST_AUTO_TEST_CASE(classifier_assigns_every_invariant_once)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	BOOST_REQUIRE_EQUAL(strategies.size(), invariants.size());
+
+	std::set<std::string> ids;
+	for (auto const& strategy: strategies)
+	{
+		BOOST_CHECK(ids.insert(strategy.id).second);
+		BOOST_CHECK(!strategy.className.empty());
+		BOOST_CHECK(!strategy.symbolicBuilder.empty());
+		BOOST_CHECK(strategy.symbolicTimeoutSeconds > 0);
+		BOOST_CHECK(!strategy.fuzzFallback.empty());
+	}
+}
+
+BOOST_AUTO_TEST_CASE(symbolic_attempt_is_recorded_before_fuzz_fallback)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+
+	std::string id = invariants.front().id;
+	auto job = run.launchFuzzJob({id});
+	BOOST_REQUIRE_EQUAL(job.type, "fuzz");
+	BOOST_REQUIRE_EQUAL(job.createdSymbolicAttempts.size(), 1);
+	BOOST_CHECK_EQUAL(job.createdSymbolicAttempts.front(), id);
+	BOOST_CHECK(run.status(id) == InvariantStatus::BlockedByTooling);
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "queries" / (id + ".smt2")));
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / (id + ".symbolic.json")));
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / (id + ".fuzz.json")));
+	BOOST_CHECK(fs::exists(run.artifactDirectory() / "coverage" / (id + ".json")));
+}
+
+BOOST_AUTO_TEST_CASE(job_status_transitions_are_deterministic)
+{
+	BOOST_CHECK(transitionJobState(JobState::Queued, JobEvent::Start) == JobState::Running);
+	BOOST_CHECK(transitionJobState(JobState::Running, JobEvent::Complete) == JobState::Completed);
+	BOOST_CHECK(transitionJobState(JobState::Queued, JobEvent::Timeout) == JobState::TimedOut);
+	BOOST_CHECK(transitionJobState(JobState::Running, JobEvent::Fail) == JobState::Failed);
+	BOOST_CHECK(transitionJobState(JobState::Running, JobEvent::Cancel) == JobState::Cancelled);
+	BOOST_CHECK(transitionJobState(JobState::Completed, JobEvent::Fail) == JobState::Completed);
+}
+
+BOOST_AUTO_TEST_CASE(progress_reports_and_mcp_schemas_are_generic)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	Json report = run.progressReportJson();
+	BOOST_CHECK_EQUAL(report["total_invariants"].get<size_t>(), 202);
+	BOOST_CHECK_EQUAL(report["counts_by_status"]["registered"].get<size_t>(), 202);
+	BOOST_CHECK(report["counts_by_source_file"].size() >= 9);
+	BOOST_CHECK(report["counts_by_class"].size() > 10);
+	BOOST_CHECK(report["counts_by_symbolic_strategy"].size() >= 4);
+
+	Json schemas = mcpToolSchemas();
+	BOOST_CHECK_EQUAL(schemas.size(), 9);
+	std::set<std::string> names;
+	for (auto const& tool: schemas)
+		names.insert(tool["name"].get<std::string>());
+	BOOST_CHECK(names.count("list_invariants"));
+	BOOST_CHECK(names.count("launch_symbolic_job"));
+	BOOST_CHECK(names.count("launch_fuzz_job"));
+	BOOST_CHECK(names.count("progress_report"));
+}
+
+BOOST_AUTO_TEST_CASE(cache_key_changes_for_each_relevant_input)
+{
+	CacheKeyInput base{"source", "settings", "compiler", "cancun", "metadata", "model-checker", "abi"};
+	std::string const baseKey = cacheKey(base);
+
+	auto changed = base;
+	changed.sourceContents = "source2";
+	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+	changed = base;
+	changed.compilerSettings = "settings2";
+	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+	changed = base;
+	changed.compilerBinaryHash = "compiler2";
+	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+	changed = base;
+	changed.evmVersion = "prague";
+	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+	changed = base;
+	changed.metadataSettings = "metadata2";
+	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+	changed = base;
+	changed.modelCheckerSettings = "model-checker2";
+	BOOST_CHECK_NE(baseKey, cacheKey(changed));
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+} // namespace solidity::test

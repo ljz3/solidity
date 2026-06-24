@@ -34,4 +34,15 @@ target_link_libraries(phaser PUBLIC solidity Boost::boost Boost::program_options
 add_executable(yul-phaser yulPhaser/main.cpp)
 target_link_libraries(yul-phaser PRIVATE phaser)
 
+set(verification_tool_sources
+	verification/VerificationTool.h
+	verification/VerificationTool.cpp
+)
+add_library(verification_tool ${verification_tool_sources})
+target_link_libraries(verification_tool PUBLIC solutil Boost::boost Boost::filesystem)
+
+add_executable(invariant-verifier verification/main.cpp)
+target_link_libraries(invariant-verifier PRIVATE verification_tool)
+
 install(TARGETS yul-phaser DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS invariant-verifier DESTINATION "${CMAKE_INSTALL_BINDIR}")

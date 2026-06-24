@@ -17,6 +17,7 @@ set(sources
     TestCase.h
     TestCaseReader.cpp
     TestCaseReader.h
+    verification/VerificationTool.cpp
 )
 detect_stray_source_files("${sources}" ".")
 
@@ -231,7 +232,7 @@ add_executable(soltest ${sources}
     ${solcli_sources}
     ${yul_phaser_sources}
 )
-target_link_libraries(soltest PRIVATE solcli libsolc yul solidity smtutil solutil phaser Boost::boost yulInterpreter evmasm Boost::filesystem Boost::program_options Boost::unit_test_framework evmc)
+target_link_libraries(soltest PRIVATE solcli libsolc yul solidity smtutil solutil phaser verification_tool Boost::boost yulInterpreter evmasm Boost::filesystem Boost::program_options Boost::unit_test_framework evmc)
 
 
 # Special compilation flag for Visual Studio (version 2019 at least affected)
