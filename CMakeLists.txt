@@ -134,6 +134,10 @@ add_subdirectory(libsolc)
 add_subdirectory(libstdlib)
 
 if (NOT ONLY_BUILD_SOLIDITY_LIBRARIES)
+	if (NOT TARGET evmc)
+		add_subdirectory(test/evmc)
+	endif()
+
 	add_subdirectory(tools)
 
 	if (NOT EMSCRIPTEN)

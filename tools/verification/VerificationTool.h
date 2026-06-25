@@ -64,6 +64,14 @@ enum class JobEvent
 	Cancel
 };
 
+enum class ObligationOutcome
+{
+	Proved,
+	Counterexample,
+	Inconclusive,
+	BlockedByTooling
+};
+
 struct Invariant
 {
 	std::string id;
@@ -136,13 +144,28 @@ struct GeneratedCase
 	Json expectedModel;
 };
 
+struct ObservedResult
+{
+	ObligationOutcome outcome = ObligationOutcome::Inconclusive;
+	std::string checker;
+	std::string backend;
+	std::string reason;
+	bool backendObserved = false;
+	Json actual = Json::object();
+	Json evidence = Json::object();
+};
+
 struct OracleResult
 {
 	bool passed = false;
 	std::string oracleFamily;
+	ObligationOutcome outcome = ObligationOutcome::Inconclusive;
 	std::string summary;
+	std::string reason;
+	bool backendObserved = false;
 	Json expected;
 	Json actual;
+	Json evidence;
 };
 
 struct Counterexample
@@ -158,6 +181,7 @@ struct InvariantTestRegistration
 	std::string id;
 	std::string generatorFamily;
 	std::string oracleFamily;
+	std::string checker;
 	std::string strategyClass;
 	uint32_t priority = 0;
 	bool requiresRuntimeVM = false;
@@ -186,14 +210,18 @@ struct InvariantTestReport
 	uint64_t totalCases = 0;
 	uint64_t passedCases = 0;
 	uint64_t failedCases = 0;
+	uint64_t inconclusiveCases = 0;
+	uint64_t blockedCases = 0;
 	bool interrupted = false;
 	Json casesByInvariant = Json::object();
 	Json casesByClass = Json::object();
+	Json statusesByInvariant = Json::object();
 	std::vector<Counterexample> counterexamples;
 };
 
 std::string toString(InvariantStatus _status);
 std::string toString(JobState _state);
+std::string toString(ObligationOutcome _outcome);
 InvariantStatus invariantStatusFromString(std::string const& _status);
 JobState transitionJobState(JobState _state, JobEvent _event);
 
@@ -202,6 +230,7 @@ Json toJson(Strategy const& _strategy);
 Json toJson(Job const& _job);
 Json toJson(TestSettings const& _settings);
 Json toJson(GeneratedCase const& _case);
+Json toJson(ObservedResult const& _result);
 Json toJson(OracleResult const& _result);
 Json toJson(Counterexample const& _counterexample);
 Json toJson(InvariantTestRegistration const& _registration);
@@ -300,7 +329,7 @@ public:
 	InvariantTestReport run(InvariantTestOptions const& _options);
 	std::vector<InvariantTestRegistration> schedule(InvariantTestOptions const& _options) const;
 	GeneratedCase generateCase(InvariantTestRegistration const& _registration, TestSettings const& _settings, uint64_t _iteration, uint64_t _userSeed) const;
-	OracleResult evaluate(GeneratedCase const& _case, InvariantTestRegistration const& _registration) const;
+	OracleResult evaluate(GeneratedCase const& _case, InvariantTestRegistration const& _registration, InvariantTestOptions const& _options = {}) const;
 
 private:
 	void requireRuntimeVM(std::vector<InvariantTestRegistration> const& _selected, InvariantTestOptions const& _options) const;

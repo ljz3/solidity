@@ -39,7 +39,7 @@ set(verification_tool_sources
 	verification/VerificationTool.cpp
 )
 add_library(verification_tool ${verification_tool_sources})
-target_link_libraries(verification_tool PUBLIC solutil Boost::boost Boost::filesystem)
+target_link_libraries(verification_tool PUBLIC solidity yul evmasm smtutil solutil evmc Boost::boost Boost::filesystem)
 
 add_executable(invariant-verifier verification/main.cpp)
 target_link_libraries(invariant-verifier PRIVATE verification_tool)

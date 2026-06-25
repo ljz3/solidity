@@ -28,8 +28,10 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <fstream>
 #include <numeric>
 #include <set>
+#include <sstream>
 
 using namespace solidity::tools::verification;
 namespace fs = boost::filesystem;
@@ -50,6 +52,16 @@ fs::path repoRoot()
 std::vector<Invariant> registry()
 {
 	return loadRegistry(repoRoot() / "verification");
+}
+
+std::string readFile(fs::path const& _path)
+{
+	std::ifstream input(_path.string());
+	if (!input)
+		throw std::runtime_error("Cannot open " + _path.string());
+	std::stringstream buffer;
+	buffer << input.rdbuf();
+	return buffer.str();
 }
 
 }
@@ -146,6 +158,9 @@ BOOST_AUTO_TEST_CASE(symbolic_attempt_is_recorded_before_fuzz_fallback)
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / (id + ".symbolic.json")));
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / (id + ".fuzz.json")));
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "coverage" / (id + ".json")));
+	std::string const query = readFile(run.artifactDirectory() / "queries" / (id + ".smt2"));
+	BOOST_CHECK(boost::algorithm::contains(query, "(assert"));
+	BOOST_CHECK(!boost::algorithm::contains(query, "concrete obligation encoding is supplied"));
 }
 
 BOOST_AUTO_TEST_CASE(job_status_transitions_are_deterministic)
@@ -221,10 +236,13 @@ BOOST_AUTO_TEST_CASE(executable_test_registry_covers_every_invariant)
 		BOOST_CHECK(ids.insert(registration.id).second);
 		BOOST_CHECK(!registration.generatorFamily.empty());
 		BOOST_CHECK(!registration.oracleFamily.empty());
+		BOOST_CHECK(!registration.checker.empty());
 		BOOST_CHECK(!registration.strategyClass.empty());
 		BOOST_CHECK(!boost::algorithm::icontains(registration.generatorFamily, "placeholder"));
 		BOOST_CHECK(!boost::algorithm::icontains(registration.oracleFamily, "placeholder"));
 		BOOST_CHECK(!boost::algorithm::icontains(registration.oracleFamily, "unsupported"));
+		BOOST_CHECK(!boost::algorithm::icontains(registration.checker, "placeholder"));
+		BOOST_CHECK(!boost::algorithm::icontains(registration.checker, "pass-through"));
 	}
 }
 
@@ -243,6 +261,27 @@ BOOST_AUTO_TEST_CASE(seeded_generation_is_reproducible)
 	auto second = runner.generateCase(registration, settings, 0, 12345);
 	BOOST_CHECK_EQUAL(util::jsonCompactPrint(toJson(first)), util::jsonCompactPrint(toJson(second)));
 	BOOST_CHECK(runner.evaluate(first, registration).passed);
+}
+
+BOOST_AUTO_TEST_CASE(evaluate_fails_when_expected_model_differs_from_backend_observation)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestRunner runner(run);
+	InvariantTestRegistry testRegistry(invariants, strategies);
+
+	auto const& registration = testRegistry.registrationById("INV-ABI-001");
+	auto const settings = testRegistry.settingsMatrix(registration).front();
+	auto generated = runner.generateCase(registration, settings, 0, 12345);
+	generated.expectedModel["function_count"] = 999;
+
+	auto result = runner.evaluate(generated, registration);
+	BOOST_CHECK(!result.passed);
+	BOOST_CHECK(result.outcome == ObligationOutcome::Counterexample);
+	BOOST_CHECK(result.backendObserved);
+	BOOST_CHECK_NE(result.actual["function_count"].get<size_t>(), generated.expectedModel["function_count"].get<size_t>());
 }
 
 BOOST_AUTO_TEST_CASE(settings_matrix_is_deterministic_and_filters_illegal_combinations)
@@ -300,10 +339,13 @@ BOOST_AUTO_TEST_CASE(smoke_runner_writes_reports_and_logs)
 	BOOST_CHECK_EQUAL(report.failedCases, 0);
 	BOOST_CHECK(report.totalCases > 0);
 	BOOST_CHECK_EQUAL(report.totalCases, report.passedCases);
-	BOOST_CHECK(run.status("INV-ABI-001") == InvariantStatus::FuzzNoFindings);
+	BOOST_CHECK(run.status("INV-ABI-001") == InvariantStatus::SymbolicProved);
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "reports" / "progress.json"));
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "reports" / "progress.md"));
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / "INV-ABI-001.test.jsonl"));
+	std::string const log = readFile(run.artifactDirectory() / "logs" / "INV-ABI-001.test.jsonl");
+	BOOST_CHECK(boost::algorithm::contains(log, "\"backend_observed\":true"));
+	BOOST_CHECK(boost::algorithm::contains(log, "\"actual\""));
 }
 
 BOOST_AUTO_TEST_CASE(runtime_selection_requires_configured_vm)
@@ -319,6 +361,20 @@ BOOST_AUTO_TEST_CASE(runtime_selection_requires_configured_vm)
 	options.ids = {"INV-CALL-001"};
 	options.smoke = true;
 	BOOST_CHECK_THROW(run.runInvariantTests(options), std::runtime_error);
+}
+
+BOOST_AUTO_TEST_CASE(runtime_selection_rejects_fake_vm_path)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestOptions options;
+	options.ids = {"INV-CALL-001"};
+	options.smoke = true;
+	options.vmPath = "/definitely/not/a/vm";
+	BOOST_CHECK_THROW(run.runInvariantTests(options), std::runtime_error);
+	BOOST_CHECK(run.status("INV-CALL-001") == InvariantStatus::Registered);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

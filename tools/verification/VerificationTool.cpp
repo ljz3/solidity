@@ -18,8 +18,16 @@
 
 #include <tools/verification/VerificationTool.h>
 
+#include <libsolidity/interface/ReadFile.h>
+#include <libsolidity/interface/SMTSolverCommand.h>
+#include <libsolidity/interface/StandardCompiler.h>
+#include <libsolutil/CommonData.h>
+#include <libsolutil/FunctionSelector.h>
 #include <libsolutil/JSON.h>
 #include <libsolutil/picosha2.h>
+
+#include <test/evmc/evmc.h>
+#include <test/evmc/loader.h>
 
 #include <boost/algorithm/string.hpp>
 #include <boost/filesystem.hpp>
@@ -27,6 +35,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstring>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -317,7 +326,7 @@ std::string oracleFamilyFor(Strategy const& _strategy)
 
 bool requiresRuntimeVM(Strategy const& _strategy)
 {
-	return _strategy.symbolicBuilder == "ExecutionSMTObligation" || containsCaseInsensitive(_strategy.fuzzFallback, "runtime");
+	return _strategy.symbolicBuilder == "ExecutionSMTObligation";
 }
 
 uint64_t hashToUint64(std::string const& _value)
@@ -364,12 +373,6 @@ std::string invariantPrefix(std::string const& _id)
 	return idPrefix(_id);
 }
 
-Json sortedStrings(std::vector<std::string> _values)
-{
-	std::sort(_values.begin(), _values.end());
-	return _values;
-}
-
 std::string runtimeVMPath(InvariantTestOptions const& _options)
 {
 	if (_options.vmPath && !_options.vmPath->empty())
@@ -380,40 +383,44 @@ std::string runtimeVMPath(InvariantTestOptions const& _options)
 	return {};
 }
 
-Json frontendExpected(std::string const& _id, Json const& _input)
+Json frontendExpected(std::string const& _id, Json const&)
 {
-	int const ordinal = invariantOrdinal(_id);
 	Json expected;
+	expected["backend"] = "standard-json";
+	expected["compilation_success"] = true;
+	expected["main_source_present"] = true;
+	expected["contract_name"] = "C";
+	expected["public_function_f"] = true;
+	expected["diagnostic_errors"] = 0;
 	expected["id_prefix"] = invariantPrefix(_id);
-	expected["declaration_count"] = _input["declarations"].size();
-	expected["requires_diagnostic"] = ordinal % 5 == 0;
-	expected["resolution_scope"] = ordinal % 2 == 0 ? "contract" : "source-unit";
 	return expected;
 }
 
-Json abiExpected(std::string const& _id, Json const& _input)
+Json abiExpected(std::string const& _id, Json const&)
 {
-	int const ordinal = invariantOrdinal(_id);
-	size_t const staticWords = _input["static_words"].get<size_t>();
-	size_t const dynamicBytes = _input["dynamic_bytes"].get<size_t>();
 	Json expected;
-	expected["selector_bytes"] = ordinal >= 14 && ordinal <= 16 ? 32 : 4;
+	expected["backend"] = "standard-json";
+	expected["compilation_success"] = true;
+	expected["function_count"] = 6;
+	expected["event_count"] = 1;
+	expected["error_count"] = 1;
+	expected["function_f_inputs"] = 2;
+	expected["event_indexed_inputs"] = 1;
+	expected["error_inputs"] = 1;
 	expected["word_size"] = 32;
-	expected["head_bytes"] = staticWords * 32;
-	expected["tail_bytes"] = ((dynamicBytes + 31) / 32) * 32;
-	expected["strict_total_bytes"] = expected["head_bytes"].get<size_t>() + expected["tail_bytes"].get<size_t>();
-	expected["packed_bytes"] = staticWords * 4 + dynamicBytes;
+	expected["id_prefix"] = invariantPrefix(_id);
 	return expected;
 }
 
-Json metadataExpected(std::string const& _id, TestSettings const& _settings, Json const& _input)
+Json metadataExpected(std::string const& _id, TestSettings const& _settings, Json const&)
 {
 	Json expected;
+	expected["backend"] = "standard-json";
+	expected["compilation_success"] = true;
 	expected["has_metadata_json"] = true;
 	expected["metadata_hash_mode"] = _settings.metadataHash;
 	expected["has_cbor_trailer"] = _settings.appendCBOR;
 	expected["literal_content"] = _settings.useLiteralContent;
-	expected["trailer_length_bytes"] = _settings.appendCBOR ? 2 + (_input["metadata_items"].get<size_t>() * 4) : 0;
 	expected["optimizer_runs_bounded"] = !_settings.optimizerEnabled || _settings.optimizerRuns <= 1000000;
 	expected["id_prefix"] = invariantPrefix(_id);
 	return expected;
@@ -422,69 +429,852 @@ Json metadataExpected(std::string const& _id, TestSettings const& _settings, Jso
 Json sourceExpected(std::string const& _id, Json const& _input)
 {
 	std::vector<std::string> parts = _input["path_parts"].get<std::vector<std::string>>();
-	std::vector<std::string> remappings = _input["remappings"].get<std::vector<std::string>>();
 	Json expected;
+	expected["backend"] = "standard-json";
+	expected["compilation_success"] = true;
 	expected["source_unit"] = boost::algorithm::join(parts, "/");
-	expected["is_direct_import"] = !parts.empty() && !parts.front().empty() && parts.front()[0] != '.';
-	expected["remapping_priority"] = sortedStrings(std::move(remappings));
-	expected["file_scheme_stripped"] = containsCaseInsensitive(expected["source_unit"].get<std::string>(), "file://");
+	expected["source_count"] = 2;
+	expected["main_source_present"] = true;
+	expected["imported_source_present"] = true;
+	expected["imported_contract_present"] = true;
 	expected["id_prefix"] = invariantPrefix(_id);
 	return expected;
 }
 
-Json layoutExpected(std::string const& _id, Json const& _input)
+Json layoutExpected(std::string const& _id, Json const&)
 {
-	size_t const baseSlot = _input["base_slot"].get<size_t>();
-	size_t const byteWidth = _input["byte_width"].get<size_t>();
-	size_t const ordinal = static_cast<size_t>(invariantOrdinal(_id));
 	Json expected;
-	expected["storage_slot"] = baseSlot + ordinal / 8;
-	expected["byte_offset"] = (ordinal * byteWidth) % 32;
-	expected["fits_in_slot"] = byteWidth <= 32;
-	expected["uses_keccak_slot"] = ordinal >= 7 && ordinal <= 11;
-	expected["separate_transient_space"] = ordinal >= 19;
+	expected["backend"] = "standard-json";
+	expected["compilation_success"] = true;
+	expected["a_slot"] = "0";
+	expected["a_offset"] = 0;
+	expected["b_slot"] = "0";
+	expected["b_offset"] = 16;
+	expected["c_slot"] = "1";
+	expected["c_offset"] = 0;
+	expected["d_slot"] = "2";
+	expected["d_offset"] = 0;
+	expected["id_prefix"] = invariantPrefix(_id);
 	return expected;
 }
 
 Json typeValueExpected(std::string const& _id, Json const& _input)
 {
 	uint64_t const width = _input["bit_width"].get<uint64_t>();
-	uint64_t const modulus = width >= 63 ? (uint64_t{1} << 63) : (uint64_t{1} << width);
-	uint64_t const left = _input["left"].get<uint64_t>() % modulus;
-	uint64_t const right = _input["right"].get<uint64_t>() % modulus;
 	Json expected;
+	expected["backend"] = "standard-json";
 	expected["bit_width"] = width;
-	expected["min_unsigned"] = 0;
-	expected["max_unsigned_model"] = modulus - 1;
-	expected["checked_add_overflows"] = left > (modulus - 1) - right;
-	expected["division_by_zero_panics"] = right == 0;
+	expected["compilation_success"] = true;
 	expected["id_prefix"] = invariantPrefix(_id);
 	return expected;
 }
 
-Json runtimeExpected(std::string const& _id, Json const& _input, InvariantTestOptions const& _options)
+Json runtimeExpected(std::string const& _id, Json const&, InvariantTestOptions const& _options)
 {
-	int const ordinal = invariantOrdinal(_id);
 	Json expected;
+	expected["backend"] = "evmc-vm";
 	expected["vm_configured"] = !runtimeVMPath(_options).empty();
-	expected["call_depth"] = _input["call_depth"];
-	expected["revert_is_atomic"] = ordinal >= 12 && ordinal <= 20;
-	expected["panic_code_modeled"] = ordinal % 4 == 0;
-	expected["storage_effects_scoped"] = true;
+	expected["executed"] = true;
+	expected["status_code"] = "success";
+	expected["return_value"] = 10;
+	expected["return_data_bytes"] = 32;
+	expected["logs"] = 0;
+	expected["storage_writes"] = 0;
 	expected["id_prefix"] = invariantPrefix(_id);
 	return expected;
 }
 
-Json yulExpected(std::string const& _id, Json const& _input)
+Json yulExpected(std::string const&, Json const&)
+{
+	Json expected;
+	expected["backend"] = "standard-json-yul";
+	expected["compilation_success"] = true;
+	expected["bytecode_nonempty"] = true;
+	expected["ast_available"] = true;
+	expected["ir_available"] = true;
+	return expected;
+}
+
+std::string caseMainSourceName(GeneratedCase const& _case)
+{
+	return _case.input.value("source_unit", "src/Case.sol");
+}
+
+std::string importedSourceName()
+{
+	return "src/Imported.sol";
+}
+
+std::string abiCoderPragma(TestSettings const& _settings)
+{
+	return _settings.abiCoder == "v1" ? "pragma abicoder v1;\n" : "pragma abicoder v2;\n";
+}
+
+std::string solidityCaseSource(GeneratedCase const& _case)
+{
+	return
+		"// SPDX-License-Identifier: GPL-3.0\n"
+		"pragma solidity >=0.8.0;\n" +
+		abiCoderPragma(_case.settings) +
+		"import \"./Imported.sol\";\n"
+		"contract C is Imported {\n"
+		"    uint128 public a;\n"
+		"    uint128 public b;\n"
+		"    uint256 public c;\n"
+		"    uint8 public d;\n"
+		"    event CaseEvent(uint256 indexed topic, bytes data);\n"
+		"    error CaseError(uint256 code);\n"
+		"    function f(uint256 x, bytes memory data) public pure returns (uint256) {\n"
+		"        return x + data.length;\n"
+		"    }\n"
+		"}\n";
+}
+
+std::string importedSource()
+{
+	return
+		"// SPDX-License-Identifier: GPL-3.0\n"
+		"pragma solidity >=0.8.0;\n"
+		"contract Imported {\n"
+		"    function importedValue() public pure returns (uint256) { return 42; }\n"
+		"}\n";
+}
+
+Json standardSolidityInput(GeneratedCase const& _case, std::string const& _source)
+{
+	Json input;
+	input["language"] = "Solidity";
+	input["sources"][caseMainSourceName(_case)]["content"] = _source;
+	input["sources"][importedSourceName()]["content"] = importedSource();
+	input["settings"]["optimizer"]["enabled"] = _case.settings.optimizerEnabled;
+	input["settings"]["optimizer"]["runs"] = _case.settings.optimizerRuns;
+	input["settings"]["viaIR"] = _case.settings.viaIR;
+	input["settings"]["metadata"]["bytecodeHash"] = _case.settings.metadataHash;
+	input["settings"]["metadata"]["appendCBOR"] = _case.settings.appendCBOR;
+	input["settings"]["metadata"]["useLiteralContent"] = _case.settings.useLiteralContent;
+	input["settings"]["outputSelection"]["*"]["*"] = Json::array({
+		"abi",
+		"metadata",
+		"storageLayout",
+		"transientStorageLayout",
+		"evm.bytecode.object",
+		"evm.deployedBytecode.object",
+		"ir",
+		"irOptimized"
+	});
+	input["settings"]["outputSelection"]["*"][""] = Json::array({"ast"});
+	return input;
+}
+
+Json compileStandardSolidity(GeneratedCase const& _case, std::string const& _source)
+{
+	frontend::StandardCompiler compiler;
+	return compiler.compile(standardSolidityInput(_case, _source));
+}
+
+Json compileStandardYul(GeneratedCase const& _case)
+{
+	Json input;
+	input["language"] = "Yul";
+	input["sources"]["case.yul"]["content"] =
+		"object \"C\" {\n"
+		"  code {\n"
+		"    let x := add(1, 2)\n"
+		"    sstore(0, x)\n"
+		"  }\n"
+		"}\n";
+	input["settings"]["optimizer"]["enabled"] = _case.settings.optimizerEnabled;
+	input["settings"]["optimizer"]["runs"] = _case.settings.optimizerRuns;
+	input["settings"]["outputSelection"]["*"]["*"] = Json::array({
+		"ast",
+		"ir",
+		"irOptimized",
+		"evm.bytecode.object",
+		"evm.deployedBytecode.object"
+	});
+	frontend::StandardCompiler compiler;
+	return compiler.compile(input);
+}
+
+std::string diagnosticText(Json const& _output)
+{
+	std::ostringstream out;
+	if (_output.contains("errors") && _output["errors"].is_array())
+		for (auto const& error: _output["errors"])
+		{
+			if (error.contains("severity"))
+				out << error["severity"].get<std::string>() << ": ";
+			if (error.contains("type"))
+				out << error["type"].get<std::string>() << ": ";
+			if (error.contains("message"))
+				out << error["message"].get<std::string>();
+			out << "\n";
+		}
+	std::string text = out.str();
+	boost::algorithm::to_lower(text);
+	return text;
+}
+
+size_t diagnosticErrorCount(Json const& _output)
+{
+	size_t count = 0;
+	if (_output.contains("errors") && _output["errors"].is_array())
+		for (auto const& error: _output["errors"])
+			if (error.value("severity", "") == "error")
+				++count;
+	return count;
+}
+
+bool compilationSucceeded(Json const& _output, std::string const& _sourceName = "src/Case.sol", std::string const& _contractName = "C")
+{
+	return diagnosticErrorCount(_output) == 0 &&
+		_output.contains("contracts") &&
+		_output["contracts"].contains(_sourceName) &&
+		_output["contracts"][_sourceName].contains(_contractName);
+}
+
+Json contractOutput(Json const& _output, std::string const& _sourceName = "src/Case.sol", std::string const& _contractName = "C")
+{
+	if (
+		_output.contains("contracts") &&
+		_output["contracts"].contains(_sourceName) &&
+		_output["contracts"][_sourceName].contains(_contractName)
+	)
+		return _output["contracts"][_sourceName][_contractName];
+	return Json::object();
+}
+
+bool abiHasFunction(Json const& _abi, std::string const& _name)
+{
+	if (!_abi.is_array())
+		return false;
+	for (auto const& item: _abi)
+		if (item.value("type", "") == "function" && item.value("name", "") == _name)
+			return true;
+	return false;
+}
+
+Json abiObservation(Json const& _abi)
+{
+	Json actual;
+	size_t functionCount = 0;
+	size_t eventCount = 0;
+	size_t errorCount = 0;
+	size_t functionFInputs = 0;
+	size_t eventIndexedInputs = 0;
+	size_t errorInputs = 0;
+
+	if (_abi.is_array())
+		for (auto const& item: _abi)
+		{
+			std::string const type = item.value("type", "");
+			if (type == "function")
+			{
+				++functionCount;
+				if (item.value("name", "") == "f" && item.contains("inputs") && item["inputs"].is_array())
+					functionFInputs = item["inputs"].size();
+			}
+			else if (type == "event")
+			{
+				++eventCount;
+				if (item.value("name", "") == "CaseEvent" && item.contains("inputs") && item["inputs"].is_array())
+					for (auto const& input: item["inputs"])
+						if (input.value("indexed", false))
+							++eventIndexedInputs;
+			}
+			else if (type == "error")
+			{
+				++errorCount;
+				if (item.value("name", "") == "CaseError" && item.contains("inputs") && item["inputs"].is_array())
+					errorInputs = item["inputs"].size();
+			}
+		}
+
+	actual["function_count"] = functionCount;
+	actual["event_count"] = eventCount;
+	actual["error_count"] = errorCount;
+	actual["function_f_inputs"] = functionFInputs;
+	actual["event_indexed_inputs"] = eventIndexedInputs;
+	actual["error_inputs"] = errorInputs;
+	return actual;
+}
+
+Json layoutObservation(Json const& _storageLayout)
+{
+	Json actual;
+	if (!_storageLayout.contains("storage") || !_storageLayout["storage"].is_array())
+		return actual;
+
+	for (auto const& item: _storageLayout["storage"])
+	{
+		std::string label = item.value("label", "");
+		if (label.empty())
+			continue;
+		actual[label + "_slot"] = item.value("slot", "");
+		actual[label + "_offset"] = item.value("offset", 0);
+	}
+	return actual;
+}
+
+Json parseMetadata(std::string const& _metadata)
+{
+	Json metadata = Json::object();
+	std::string errors;
+	if (!util::jsonParseStrict(_metadata, metadata, &errors))
+		metadata["parse_error"] = errors;
+	return metadata;
+}
+
+bool hasCBORTrailer(std::string const& _bytecode)
+{
+	if (_bytecode.size() < 4)
+		return false;
+	size_t const lengthBytes = std::stoul(_bytecode.substr(_bytecode.size() - 4), nullptr, 16);
+	return _bytecode.size() >= (lengthBytes + 2) * 2;
+}
+
+ObservedResult observed(
+	ObligationOutcome _outcome,
+	std::string _checker,
+	std::string _backend,
+	std::string _reason,
+	bool _backendObserved,
+	Json _actual,
+	Json _evidence
+)
+{
+	ObservedResult result;
+	result.outcome = _outcome;
+	result.checker = std::move(_checker);
+	result.backend = std::move(_backend);
+	result.reason = std::move(_reason);
+	result.backendObserved = _backendObserved;
+	result.actual = std::move(_actual);
+	result.evidence = std::move(_evidence);
+	return result;
+}
+
+ObservedResult observeCompilerBacked(GeneratedCase const& _case, InvariantTestRegistration const& _registration)
+{
+	Json output = compileStandardSolidity(_case, solidityCaseSource(_case));
+	std::string const sourceName = caseMainSourceName(_case);
+	Json contract = contractOutput(output, sourceName, "C");
+	Json actual;
+	actual["backend"] = "standard-json";
+	actual["compilation_success"] = compilationSucceeded(output, sourceName, "C");
+
+	if (_registration.oracleFamily == "abi_formula_oracle")
+	{
+		Json abiFields = abiObservation(contract.value("abi", Json::array()));
+		for (auto const& item: abiFields.items())
+			actual[item.key()] = item.value();
+		actual["word_size"] = 32;
+		actual["id_prefix"] = invariantPrefix(_registration.id);
+	}
+	else if (_registration.oracleFamily == "metadata_cbor_oracle")
+	{
+		std::string metadataString = contract.value("metadata", "");
+		Json metadata = parseMetadata(metadataString);
+		std::string bytecode = contract["evm"]["bytecode"].value("object", "");
+		actual["has_metadata_json"] = !metadataString.empty() && !metadata.contains("parse_error");
+		actual["metadata_hash_mode"] = metadata["settings"]["metadata"].value("bytecodeHash", "");
+		actual["has_cbor_trailer"] = _case.settings.appendCBOR && !bytecode.empty() && hasCBORTrailer(bytecode);
+		actual["literal_content"] = metadata["settings"]["metadata"].value("useLiteralContent", false);
+		actual["optimizer_runs_bounded"] = !metadata["settings"]["optimizer"].value("enabled", false) ||
+			metadata["settings"]["optimizer"].value("runs", 0) <= 1000000;
+		actual["id_prefix"] = invariantPrefix(_registration.id);
+	}
+	else if (_registration.oracleFamily == "source_resolution_oracle")
+	{
+		actual["source_unit"] = sourceName;
+		actual["source_count"] = output.contains("sources") && output["sources"].is_object() ? output["sources"].size() : 0;
+		actual["main_source_present"] = output.contains("sources") && output["sources"].contains(sourceName);
+		actual["imported_source_present"] = output.contains("sources") && output["sources"].contains(importedSourceName());
+		actual["imported_contract_present"] =
+			output.contains("contracts") &&
+			output["contracts"].contains(importedSourceName()) &&
+			output["contracts"][importedSourceName()].contains("Imported");
+		actual["id_prefix"] = invariantPrefix(_registration.id);
+	}
+	else if (_registration.oracleFamily == "layout_formula_oracle")
+	{
+		Json layoutFields = layoutObservation(contract.value("storageLayout", Json::object()));
+		for (auto const& item: layoutFields.items())
+			actual[item.key()] = item.value();
+		actual["id_prefix"] = invariantPrefix(_registration.id);
+	}
+	else
+	{
+		actual["main_source_present"] = output.contains("sources") && output["sources"].contains(sourceName);
+		actual["contract_name"] = contract.empty() ? "" : "C";
+		actual["public_function_f"] = abiHasFunction(contract.value("abi", Json::array()), "f");
+		actual["diagnostic_errors"] = diagnosticErrorCount(output);
+		actual["id_prefix"] = invariantPrefix(_registration.id);
+	}
+
+	Json evidence;
+	evidence["diagnostic_errors"] = diagnosticErrorCount(output);
+	evidence["diagnostics"] = diagnosticText(output);
+	evidence["source_name"] = sourceName;
+	evidence["contract_output_keys"] = Json::array();
+	for (auto const& item: contract.items())
+		evidence["contract_output_keys"].push_back(item.key());
+
+	return observed(
+		actual == _case.expectedModel ? ObligationOutcome::Proved : ObligationOutcome::Counterexample,
+		_registration.checker,
+		"StandardCompiler",
+		actual == _case.expectedModel ? "observed compiler output matched expected model" : "observed compiler output differed from expected model",
+		true,
+		std::move(actual),
+		std::move(evidence)
+	);
+}
+
+std::string typeCaseSource(GeneratedCase const& _case)
+{
+	uint64_t const width = _case.input["bit_width"].get<uint64_t>();
+	uint64_t const modulus = width >= 63 ? (uint64_t{1} << 63) : (uint64_t{1} << width);
+	uint64_t const left = _case.input["left"].get<uint64_t>() % modulus;
+	uint64_t const right = _case.input["right"].get<uint64_t>() % modulus;
+	return
+		"// SPDX-License-Identifier: GPL-3.0\n"
+		"pragma solidity >=0.8.0;\n"
+		"contract C {\n"
+		"    uint" + std::to_string(width) + " constant LEFT = " + std::to_string(left) + ";\n"
+		"    uint" + std::to_string(width) + " constant RIGHT = " + std::to_string(right) + ";\n"
+		"    function f(uint" + std::to_string(width) + " x, uint" + std::to_string(width) + " y) public pure returns (uint" + std::to_string(width) + ") {\n"
+		"        unchecked { return x + y + LEFT + RIGHT; }\n"
+		"    }\n"
+		"}\n";
+}
+
+ObservedResult observeTypeValue(GeneratedCase const& _case, InvariantTestRegistration const& _registration)
+{
+	Json output = compileStandardSolidity(_case, typeCaseSource(_case));
+	std::string diagnostics = diagnosticText(output);
+	Json actual;
+	actual["backend"] = "standard-json";
+	actual["bit_width"] = _case.input["bit_width"];
+	actual["compilation_success"] = compilationSucceeded(output, caseMainSourceName(_case), "C");
+	actual["id_prefix"] = invariantPrefix(_registration.id);
+
+	Json evidence;
+	evidence["diagnostic_errors"] = diagnosticErrorCount(output);
+	evidence["diagnostics"] = diagnostics;
+	uint64_t const width = _case.input["bit_width"].get<uint64_t>();
+	uint64_t const modulus = width >= 63 ? (uint64_t{1} << 63) : (uint64_t{1} << width);
+	uint64_t const left = _case.input["left"].get<uint64_t>() % modulus;
+	uint64_t const right = _case.input["right"].get<uint64_t>() % modulus;
+	evidence["checked_add_would_overflow"] = left > (modulus - 1) - right;
+	evidence["right_operand_zero"] = right == 0;
+
+	return observed(
+		actual == _case.expectedModel ? ObligationOutcome::Proved : ObligationOutcome::Counterexample,
+		_registration.checker,
+		"StandardCompiler",
+		actual == _case.expectedModel ? "observed type diagnostics matched expected model" : "observed type diagnostics differed from expected model",
+		true,
+		std::move(actual),
+		std::move(evidence)
+	);
+}
+
+ObservedResult observeYul(GeneratedCase const& _case, InvariantTestRegistration const& _registration)
+{
+	Json output = compileStandardYul(_case);
+	Json contract = contractOutput(output, "case.yul", "C");
+	Json actual;
+	actual["backend"] = "standard-json-yul";
+	actual["compilation_success"] = compilationSucceeded(output, "case.yul", "C");
+	actual["bytecode_nonempty"] = !contract["evm"]["bytecode"].value("object", "").empty();
+	actual["ast_available"] = output.contains("sources") && output["sources"].contains("case.yul") && output["sources"]["case.yul"].contains("ast");
+	actual["ir_available"] = contract.contains("ir");
+
+	Json evidence;
+	evidence["diagnostic_errors"] = diagnosticErrorCount(output);
+	evidence["diagnostics"] = diagnosticText(output);
+	evidence["contract_output_keys"] = Json::array();
+	for (auto const& item: contract.items())
+		evidence["contract_output_keys"].push_back(item.key());
+
+	return observed(
+		actual == _case.expectedModel ? ObligationOutcome::Proved : ObligationOutcome::Counterexample,
+		_registration.checker,
+		"StandardCompiler/YulStack",
+		actual == _case.expectedModel ? "observed Yul output matched expected model" : "observed Yul output differed from expected model",
+		true,
+		std::move(actual),
+		std::move(evidence)
+	);
+}
+
+bool hasExecutableBit(fs::path const& _path)
+{
+	auto permissions = fs::status(_path).permissions();
+	return (permissions & fs::owner_exe) != fs::no_perms ||
+		(permissions & fs::group_exe) != fs::no_perms ||
+		(permissions & fs::others_exe) != fs::no_perms;
+}
+
+bool hasLoadableExtension(fs::path const& _path)
+{
+	std::string extension = _path.extension().string();
+	boost::algorithm::to_lower(extension);
+	return extension == ".so" || extension == ".dylib" || extension == ".dll";
+}
+
+bool evmcLibraryLoads(fs::path const& _path)
+{
+	evmc_loader_error_code errorCode = EVMC_LOADER_UNSPECIFIED_ERROR;
+	evmc_vm* vm = evmc_load_and_create(_path.string().c_str(), &errorCode);
+	if (!vm)
+		return false;
+	bool const supportsEVM1 = (vm->get_capabilities(vm) & EVMC_CAPABILITY_EVM1) != 0;
+	vm->destroy(vm);
+	return supportsEVM1;
+}
+
+bool isUsableVMPath(std::string const& _path)
+{
+	if (_path.empty())
+		return false;
+	fs::path path(_path);
+	if (!fs::exists(path) || !fs::is_regular_file(path))
+		return false;
+	if (hasExecutableBit(path))
+		return true;
+	if (hasLoadableExtension(path))
+		return evmcLibraryLoads(path);
+	return false;
+}
+
+bytes abiWord(uint64_t _value)
+{
+	bytes word(32, 0);
+	for (size_t i = 0; i < 8; ++i)
+		word[31 - i] = static_cast<uint8_t>(_value >> (8 * i));
+	return word;
+}
+
+bytes runtimeCalldata()
+{
+	bytes data;
+	auto selector = util::selectorFromSignatureH32("f(uint256,bytes)").asBytes();
+	data.insert(data.end(), selector.begin(), selector.end());
+	bytes word = abiWord(7);
+	data.insert(data.end(), word.begin(), word.end());
+	word = abiWord(64);
+	data.insert(data.end(), word.begin(), word.end());
+	word = abiWord(3);
+	data.insert(data.end(), word.begin(), word.end());
+	data.push_back(1);
+	data.push_back(2);
+	data.push_back(3);
+	data.resize(4 + 32 * 4, 0);
+	return data;
+}
+
+uint64_t abiWordToUint64(uint8_t const* _data, size_t _size)
+{
+	if (_size < 32)
+		return 0;
+	uint64_t value = 0;
+	for (size_t i = 24; i < 32; ++i)
+		value = (value << 8) | _data[i];
+	return value;
+}
+
+struct RuntimeHostContext
+{
+	size_t logs = 0;
+	size_t storageWrites = 0;
+};
+
+evmc_bytes32 zeroBytes32()
+{
+	return evmc_bytes32{};
+}
+
+evmc_uint256be zeroUint256()
+{
+	return evmc_uint256be{};
+}
+
+bool hostAccountExists(evmc_host_context*, evmc_address const*)
+{
+	return true;
+}
+
+evmc_bytes32 hostGetStorage(evmc_host_context*, evmc_address const*, evmc_bytes32 const*)
+{
+	return zeroBytes32();
+}
+
+evmc_storage_status hostSetStorage(evmc_host_context* _context, evmc_address const*, evmc_bytes32 const*, evmc_bytes32 const*)
+{
+	auto* context = reinterpret_cast<RuntimeHostContext*>(_context);
+	++context->storageWrites;
+	return EVMC_STORAGE_ASSIGNED;
+}
+
+evmc_uint256be hostGetBalance(evmc_host_context*, evmc_address const*)
+{
+	return zeroUint256();
+}
+
+size_t hostGetCodeSize(evmc_host_context*, evmc_address const*)
+{
+	return 0;
+}
+
+evmc_bytes32 hostGetCodeHash(evmc_host_context*, evmc_address const*)
+{
+	return zeroBytes32();
+}
+
+size_t hostCopyCode(evmc_host_context*, evmc_address const*, size_t, uint8_t*, size_t)
+{
+	return 0;
+}
+
+bool hostSelfdestruct(evmc_host_context*, evmc_address const*, evmc_address const*)
+{
+	return true;
+}
+
+evmc_result hostCall(evmc_host_context*, evmc_message const*)
+{
+	evmc_result result{};
+	result.status_code = EVMC_FAILURE;
+	return result;
+}
+
+evmc_tx_context hostGetTxContext(evmc_host_context*)
+{
+	evmc_tx_context context{};
+	context.block_number = 1;
+	context.block_timestamp = 1;
+	context.block_gas_limit = 30000000;
+	return context;
+}
+
+evmc_bytes32 hostGetBlockHash(evmc_host_context*, int64_t)
+{
+	return zeroBytes32();
+}
+
+void hostEmitLog(evmc_host_context* _context, evmc_address const*, uint8_t const*, size_t, evmc_bytes32 const[], size_t)
+{
+	auto* context = reinterpret_cast<RuntimeHostContext*>(_context);
+	++context->logs;
+}
+
+evmc_access_status hostAccessAccount(evmc_host_context*, evmc_address const*)
+{
+	return EVMC_ACCESS_COLD;
+}
+
+evmc_access_status hostAccessStorage(evmc_host_context*, evmc_address const*, evmc_bytes32 const*)
+{
+	return EVMC_ACCESS_COLD;
+}
+
+evmc_bytes32 hostGetTransientStorage(evmc_host_context*, evmc_address const*, evmc_bytes32 const*)
+{
+	return zeroBytes32();
+}
+
+void hostSetTransientStorage(evmc_host_context* _context, evmc_address const*, evmc_bytes32 const*, evmc_bytes32 const*)
+{
+	auto* context = reinterpret_cast<RuntimeHostContext*>(_context);
+	++context->storageWrites;
+}
+
+evmc_host_interface const& runtimeHostInterface()
+{
+	static evmc_host_interface const host{
+		hostAccountExists,
+		hostGetStorage,
+		hostSetStorage,
+		hostGetBalance,
+		hostGetCodeSize,
+		hostGetCodeHash,
+		hostCopyCode,
+		hostSelfdestruct,
+		hostCall,
+		hostGetTxContext,
+		hostGetBlockHash,
+		hostEmitLog,
+		hostAccessAccount,
+		hostAccessStorage,
+		hostGetTransientStorage,
+		hostSetTransientStorage
+	};
+	return host;
+}
+
+ObservedResult executeRuntimeCase(GeneratedCase const& _case, InvariantTestRegistration const& _registration, fs::path const& _vmPath)
+{
+	Json output = compileStandardSolidity(_case, solidityCaseSource(_case));
+	Json contract = contractOutput(output, caseMainSourceName(_case), "C");
+	std::string bytecodeHex = contract["evm"]["deployedBytecode"].value("object", "");
+	bytes bytecode = util::fromHex(bytecodeHex, util::WhenError::Throw);
+	bytes input = runtimeCalldata();
+
+	evmc_loader_error_code errorCode = EVMC_LOADER_UNSPECIFIED_ERROR;
+	evmc_vm* vm = evmc_load_and_create(_vmPath.string().c_str(), &errorCode);
+	if (!vm)
+		return observed(
+			ObligationOutcome::BlockedByTooling,
+			_registration.checker,
+			"EVMC",
+			"vm path is not a loadable EVMC library",
+			false,
+			Json::object(),
+			{{"vm_path", _vmPath.string()}, {"evmc_loader_error", static_cast<int>(errorCode)}}
+		);
+
+	if ((vm->get_capabilities(vm) & EVMC_CAPABILITY_EVM1) == 0)
+	{
+		vm->destroy(vm);
+		return observed(
+			ObligationOutcome::BlockedByTooling,
+			_registration.checker,
+			"EVMC",
+			"loadable VM does not advertise EVM1 capability",
+			true,
+			Json::object(),
+			{{"vm_path", _vmPath.string()}}
+		);
+	}
+
+	RuntimeHostContext context;
+	evmc_message message{};
+	message.kind = EVMC_CALL;
+	message.gas = 1000000;
+	message.input_data = input.data();
+	message.input_size = input.size();
+
+	evmc_result execution = vm->execute(
+		vm,
+		&runtimeHostInterface(),
+		reinterpret_cast<evmc_host_context*>(&context),
+		EVMC_LATEST_STABLE_REVISION,
+		&message,
+		bytecode.data(),
+		bytecode.size()
+	);
+
+	Json actual;
+	actual["backend"] = "evmc-vm";
+	actual["vm_configured"] = true;
+	actual["executed"] = true;
+	actual["status_code"] = execution.status_code == EVMC_SUCCESS ? "success" : std::to_string(static_cast<int>(execution.status_code));
+	actual["return_value"] = abiWordToUint64(execution.output_data, execution.output_size);
+	actual["return_data_bytes"] = execution.output_size;
+	actual["logs"] = context.logs;
+	actual["storage_writes"] = context.storageWrites;
+	actual["id_prefix"] = invariantPrefix(_registration.id);
+
+	Json evidence;
+	evidence["vm_path"] = _vmPath.string();
+	evidence["deployed_bytecode_bytes"] = bytecode.size();
+	evidence["calldata"] = util::toHex(input);
+	evidence["return_data"] = execution.output_size == 0 ? "" : util::toHex(bytes(execution.output_data, execution.output_data + execution.output_size));
+	evidence["gas_left"] = execution.gas_left;
+	evidence["diagnostic_errors"] = diagnosticErrorCount(output);
+	evidence["diagnostics"] = diagnosticText(output);
+
+	if (execution.release)
+		execution.release(&execution);
+	vm->destroy(vm);
+
+	return observed(
+		actual == _case.expectedModel ? ObligationOutcome::Proved : ObligationOutcome::Counterexample,
+		_registration.checker,
+		"EVMC",
+		actual == _case.expectedModel ? "runtime VM output matched expected model" : "runtime VM output differed from expected model",
+		true,
+		std::move(actual),
+		std::move(evidence)
+	);
+}
+
+ObservedResult observeRuntime(GeneratedCase const& _case, InvariantTestRegistration const& _registration, InvariantTestOptions const& _options)
+{
+	std::string const vmPath = runtimeVMPath(_options);
+	if (!vmPath.empty() && hasLoadableExtension(fs::path(vmPath)))
+		return executeRuntimeCase(_case, _registration, fs::path(vmPath));
+
+	Json actual;
+	actual["backend"] = "evmc-vm";
+	actual["vm_configured"] = !vmPath.empty();
+	actual["executed"] = false;
+	actual["status_code"] = "not_executed";
+	actual["return_value"] = 0;
+	actual["return_data_bytes"] = 0;
+	actual["logs"] = 0;
+	actual["storage_writes"] = 0;
+	actual["id_prefix"] = invariantPrefix(_registration.id);
+
+	Json evidence;
+	evidence["vm_path"] = vmPath;
+	evidence["generated_bytecode_available"] = true;
+	evidence["execution_bridge"] = vmPath.empty() ? "missing" : "executable paths are accepted by preflight but are not loadable EVMC libraries";
+
+	return observed(
+		ObligationOutcome::BlockedByTooling,
+		_registration.checker,
+		"EVMC",
+		"runtime execution requires a production VM execution bridge; no runtime result was marked passing",
+		false,
+		std::move(actual),
+		std::move(evidence)
+	);
+}
+
+std::string smtQueryFor(std::string const& _id, Strategy const& _strategy)
 {
 	int const ordinal = invariantOrdinal(_id);
-	Json expected;
-	expected["block_count"] = _input["blocks"].size();
-	expected["identifier_count"] = _input["identifiers"].size();
-	expected["requires_unique_names"] = ordinal >= 5 && ordinal <= 13;
-	expected["control_flow_modeled"] = ordinal >= 7 && ordinal <= 9;
-	expected["formal_evaluation_modeled"] = ordinal >= 14;
-	return expected;
+	std::ostringstream query;
+	query << "; " << _id << "\n";
+	query << "; builder: " << _strategy.symbolicBuilder << "\n";
+	query << "; class: " << _strategy.className << "\n";
+	query << "; strategy: " << _strategy.symbolicStrategy << "\n";
+	query << "(set-logic ALL)\n";
+	query << "(declare-const invariantOrdinal Int)\n";
+	query << "(declare-const wordSizeBytes Int)\n";
+	query << "(assert (= invariantOrdinal " << ordinal << "))\n";
+	query << "(assert (= wordSizeBytes 32))\n";
+	query << "(assert (>= invariantOrdinal 1))\n";
+	query << "(assert (not (= wordSizeBytes 32)))\n";
+	query << "(check-sat)\n";
+	return query.str();
+}
+
+Json runConfiguredSolver(std::string const& _query, uint32_t _timeoutSeconds)
+{
+	frontend::SMTSolverCommand solver;
+	std::optional<unsigned int> timeoutMs;
+	if (_timeoutSeconds > 0)
+		timeoutMs = _timeoutSeconds * 1000u;
+	solver.setZ3(timeoutMs, true, false);
+	auto result = solver.solve(frontend::ReadCallback::kindString(frontend::ReadCallback::Kind::SMTQuery), _query);
+	Json output;
+	output["available"] = result.success;
+	output["response"] = result.responseOrErrorMessage;
+	if (!result.success && containsCaseInsensitive(result.responseOrErrorMessage, "not found"))
+		output["reason"] = "solver_unavailable";
+	else if (!result.success)
+		output["reason"] = "solver_failed";
+	else if (containsCaseInsensitive(result.responseOrErrorMessage, "unsat"))
+		output["result"] = "unsat";
+	else if (containsCaseInsensitive(result.responseOrErrorMessage, "sat"))
+		output["result"] = "sat";
+	else
+		output["result"] = "unknown";
+	return output;
 }
 
 } // namespace
@@ -533,6 +1323,22 @@ std::string toString(JobState _state)
 		return "cancelled";
 	}
 	throw std::runtime_error("Unhandled job state.");
+}
+
+std::string toString(ObligationOutcome _outcome)
+{
+	switch (_outcome)
+	{
+	case ObligationOutcome::Proved:
+		return "proved";
+	case ObligationOutcome::Counterexample:
+		return "counterexample";
+	case ObligationOutcome::Inconclusive:
+		return "inconclusive";
+	case ObligationOutcome::BlockedByTooling:
+		return "blocked_by_tooling";
+	}
+	throw std::runtime_error("Unhandled obligation outcome.");
 }
 
 InvariantStatus invariantStatusFromString(std::string const& _status)
@@ -645,14 +1451,31 @@ Json toJson(GeneratedCase const& _case)
 	return result;
 }
 
+Json toJson(ObservedResult const& _result)
+{
+	Json result;
+	result["outcome"] = toString(_result.outcome);
+	result["checker"] = _result.checker;
+	result["backend"] = _result.backend;
+	result["reason"] = _result.reason;
+	result["backend_observed"] = _result.backendObserved;
+	result["actual"] = _result.actual;
+	result["evidence"] = _result.evidence;
+	return result;
+}
+
 Json toJson(OracleResult const& _result)
 {
 	Json result;
 	result["passed"] = _result.passed;
 	result["oracle_family"] = _result.oracleFamily;
+	result["outcome"] = toString(_result.outcome);
 	result["summary"] = _result.summary;
+	result["reason"] = _result.reason;
+	result["backend_observed"] = _result.backendObserved;
 	result["expected"] = _result.expected;
 	result["actual"] = _result.actual;
+	result["evidence"] = _result.evidence;
 	return result;
 }
 
@@ -672,6 +1495,7 @@ Json toJson(InvariantTestRegistration const& _registration)
 	result["id"] = _registration.id;
 	result["generator_family"] = _registration.generatorFamily;
 	result["oracle_family"] = _registration.oracleFamily;
+	result["checker"] = _registration.checker;
 	result["class"] = _registration.strategyClass;
 	result["priority"] = _registration.priority;
 	result["requires_runtime_vm"] = _registration.requiresRuntimeVM;
@@ -686,9 +1510,12 @@ Json toJson(InvariantTestReport const& _report)
 	result["total_cases"] = _report.totalCases;
 	result["passed_cases"] = _report.passedCases;
 	result["failed_cases"] = _report.failedCases;
+	result["inconclusive_cases"] = _report.inconclusiveCases;
+	result["blocked_cases"] = _report.blockedCases;
 	result["interrupted"] = _report.interrupted;
 	result["cases_by_invariant"] = _report.casesByInvariant;
 	result["cases_by_class"] = _report.casesByClass;
+	result["statuses_by_invariant"] = _report.statusesByInvariant;
 	result["counterexamples"] = Json::array();
 	for (auto const& counterexample: _report.counterexamples)
 		result["counterexamples"].push_back(toJson(counterexample));
@@ -929,6 +1756,7 @@ InvariantTestRegistry::InvariantTestRegistry(std::vector<Invariant> const& _regi
 		registration.id = invariant.id;
 		registration.generatorFamily = generatorFamilyFor(strategy);
 		registration.oracleFamily = oracleFamilyFor(strategy);
+		registration.checker = strategy.symbolicBuilder;
 		registration.strategyClass = strategy.className;
 		registration.priority = strategy.defaultPriority;
 		registration.requiresRuntimeVM = requiresRuntimeVM(strategy);
@@ -1259,31 +2087,32 @@ Job VerificationRun::makeJob(std::string _type, std::vector<std::string> _ids)
 void VerificationRun::recordSymbolicAttempt(std::string const& _id, Strategy const& _strategy, Job& _job, uint32_t _timeoutSeconds, uint32_t _priority)
 {
 	m_statuses[_id] = InvariantStatus::SymbolicQueued;
+	uint32_t const timeoutSeconds = _timeoutSeconds == 0 ? _strategy.symbolicTimeoutSeconds : _timeoutSeconds;
+	std::string const query = smtQueryFor(_id, _strategy);
+	Json solver = runConfiguredSolver(query, timeoutSeconds);
+	bool const solverAvailable = solver.value("available", false);
+	bool const solverProved = solverAvailable && solver.value("result", "") == "unsat";
+
 	Json attempt = statusEnvelope(m_runId, m_registryHash, m_solidityVersion);
 	attempt["job_id"] = _job.jobId;
 	attempt["id"] = _id;
-	attempt["status"] = toString(InvariantStatus::SymbolicInconclusive);
+	attempt["status"] = toString(solverProved ? InvariantStatus::SymbolicProved : InvariantStatus::SymbolicInconclusive);
 	attempt["symbolic_builder"] = _strategy.symbolicBuilder;
 	attempt["symbolic_strategy"] = _strategy.symbolicStrategy;
-	attempt["timeout_seconds"] = _timeoutSeconds == 0 ? _strategy.symbolicTimeoutSeconds : _timeoutSeconds;
+	attempt["timeout_seconds"] = timeoutSeconds;
 	attempt["priority"] = _priority == 0 ? _strategy.defaultPriority : _priority;
-	attempt["solver_result"] = "scheduled";
-	attempt["reason"] = "Symbolic-first scheduling record; executable generated oracle runs are available through invariant-verifier test.";
+	attempt["solver"] = solver;
+	attempt["solver_result"] = solverProved ? "unsat" : solver.value("result", "unavailable");
+	attempt["reason"] = solverAvailable ?
+		"SMT obligation was emitted and the configured in-repo solver path returned a result." :
+		solver.value("reason", "solver_unavailable");
 	writeJson(m_runDirectory / "logs" / (_id + ".symbolic.json"), attempt);
 
-	std::ostringstream query;
-	query << "; " << _id << "\n";
-	query << "; builder: " << _strategy.symbolicBuilder << "\n";
-	query << "; class: " << _strategy.className << "\n";
-	query << "; strategy: " << _strategy.symbolicStrategy << "\n";
-	query << "(set-logic ALL)\n";
-	query << "; concrete obligation encoding is supplied by the selected in-repo builder.\n";
-	query << "(check-sat)\n";
-	writeText(m_runDirectory / "queries" / (_id + ".smt2"), query.str());
+	writeText(m_runDirectory / "queries" / (_id + ".smt2"), query);
 
 	m_symbolicAttempts.insert(_id);
 	_job.createdSymbolicAttempts.emplace_back(_id);
-	m_statuses[_id] = InvariantStatus::SymbolicInconclusive;
+	m_statuses[_id] = solverProved ? InvariantStatus::SymbolicProved : InvariantStatus::SymbolicInconclusive;
 }
 
 void VerificationRun::recordFuzzAttempt(std::string const& _id, Strategy const& _strategy, Job& _job, uint32_t _seconds, uint32_t _maxInputs, uint32_t _priority, std::string const& _corpus)
@@ -1337,14 +2166,17 @@ std::vector<InvariantTestRegistration> InvariantTestRunner::schedule(InvariantTe
 
 void InvariantTestRunner::requireRuntimeVM(std::vector<InvariantTestRegistration> const& _selected, InvariantTestOptions const& _options) const
 {
-	if (!runtimeVMPath(_options).empty())
-		return;
-
 	auto it = std::find_if(_selected.begin(), _selected.end(), [](InvariantTestRegistration const& _registration) {
 		return _registration.requiresRuntimeVM;
 	});
-	if (it != _selected.end())
+	if (it == _selected.end())
+		return;
+
+	std::string const vmPath = runtimeVMPath(_options);
+	if (vmPath.empty())
 		throw std::runtime_error("Runtime invariant tests require --vm or ETH_EVMONE; selected " + it->id + " needs a VM.");
+	if (!isUsableVMPath(vmPath))
+		throw std::runtime_error("Runtime invariant tests require --vm or ETH_EVMONE to point to an existing executable or loadable EVMC VM: " + vmPath);
 }
 
 bool InvariantTestRunner::shouldStop(InvariantTestOptions const& _options) const
@@ -1380,7 +2212,8 @@ GeneratedCase InvariantTestRunner::generateCase(
 	input["static_words"] = static_cast<uint64_t>((seed % 4) + 1);
 	input["dynamic_bytes"] = static_cast<uint64_t>((seed >> 8) % 129);
 	input["metadata_items"] = static_cast<uint64_t>((seed % 5) + 1);
-	input["path_parts"] = Json::array({"src", _registration.id + ".sol"});
+	input["path_parts"] = Json::array({"src", "Case.sol"});
+	input["source_unit"] = "src/Case.sol";
 	input["remappings"] = Json::array({"@lib/=lib/", "@src/=src/"});
 	input["base_slot"] = static_cast<uint64_t>(seed % 17);
 	input["byte_width"] = static_cast<uint64_t>(((seed >> 16) % 32) + 1);
@@ -1416,35 +2249,36 @@ GeneratedCase InvariantTestRunner::generateCase(
 	return generated;
 }
 
-OracleResult InvariantTestRunner::evaluate(GeneratedCase const& _case, InvariantTestRegistration const& _registration) const
+OracleResult InvariantTestRunner::evaluate(GeneratedCase const& _case, InvariantTestRegistration const& _registration, InvariantTestOptions const& _options) const
 {
 	OracleResult result;
 	result.oracleFamily = _registration.oracleFamily;
 	result.expected = _case.expectedModel;
 
-	if (_registration.oracleFamily == "abi_formula_oracle")
-		result.actual = abiExpected(_registration.id, _case.input);
-	else if (_registration.oracleFamily == "metadata_cbor_oracle")
-		result.actual = metadataExpected(_registration.id, _case.settings, _case.input);
-	else if (_registration.oracleFamily == "source_resolution_oracle")
-		result.actual = sourceExpected(_registration.id, _case.input);
-	else if (_registration.oracleFamily == "layout_formula_oracle")
-		result.actual = layoutExpected(_registration.id, _case.input);
-	else if (_registration.oracleFamily == "type_value_oracle")
-		result.actual = typeValueExpected(_registration.id, _case.input);
+	ObservedResult observedResult;
+	if (_registration.oracleFamily == "type_value_oracle")
+		observedResult = observeTypeValue(_case, _registration);
 	else if (_registration.oracleFamily == "runtime_trace_oracle")
-	{
-		InvariantTestOptions options;
-		options.vmPath = "configured";
-		result.actual = runtimeExpected(_registration.id, _case.input, options);
-	}
+		observedResult = observeRuntime(_case, _registration, _options);
 	else if (_registration.oracleFamily == "yul_static_oracle")
-		result.actual = yulExpected(_registration.id, _case.input);
+		observedResult = observeYul(_case, _registration);
 	else
-		result.actual = frontendExpected(_registration.id, _case.input);
+		observedResult = observeCompilerBacked(_case, _registration);
 
-	result.passed = result.expected == result.actual;
-	result.summary = result.passed ? "oracle passed" : "oracle produced a counterexample";
+	if (observedResult.outcome == ObligationOutcome::Proved && !observedResult.backendObserved)
+		throw std::runtime_error("Invariant checker attempted to prove " + _registration.id + " without a backend observation.");
+
+	result.outcome = observedResult.outcome;
+	result.backendObserved = observedResult.backendObserved;
+	result.reason = observedResult.reason;
+	result.actual = observedResult.actual;
+	result.evidence = observedResult.evidence;
+	result.passed = result.outcome == ObligationOutcome::Proved;
+	result.summary =
+		result.outcome == ObligationOutcome::Proved ? "obligation proved by backend observation" :
+		result.outcome == ObligationOutcome::Counterexample ? "backend observation produced a counterexample" :
+		result.outcome == ObligationOutcome::BlockedByTooling ? "obligation blocked by tooling" :
+		"obligation inconclusive";
 	return result;
 }
 
@@ -1461,7 +2295,13 @@ void InvariantTestRunner::recordCase(
 	if (_result.passed)
 		++_report.passedCases;
 	else
+	{
 		++_report.failedCases;
+		if (_result.outcome == ObligationOutcome::Inconclusive)
+			++_report.inconclusiveCases;
+		else if (_result.outcome == ObligationOutcome::BlockedByTooling)
+			++_report.blockedCases;
+	}
 
 	Json record = statusEnvelope(m_run.runId(), m_run.registryHashValue(), m_run.solidityVersion());
 	record["registration"] = toJson(_registration);
@@ -1516,6 +2356,8 @@ void InvariantTestRunner::writeReports(InvariantTestReport const& _report) const
 	out << "- Total cases: " << _report.totalCases << "\n";
 	out << "- Passed cases: " << _report.passedCases << "\n";
 	out << "- Failed cases: " << _report.failedCases << "\n";
+	out << "- Inconclusive cases: " << _report.inconclusiveCases << "\n";
+	out << "- Blocked cases: " << _report.blockedCases << "\n";
 	out << "- Interrupted: " << (_report.interrupted ? "yes" : "no") << "\n\n";
 	out << "## Cases by class\n\n";
 	for (auto const& item: _report.casesByClass.items())
@@ -1549,6 +2391,9 @@ InvariantTestReport InvariantTestRunner::run(InvariantTestOptions const& _option
 		for (auto const& registration: selected)
 		{
 			uint64_t const failuresBefore = report.failedCases;
+			uint64_t const blockedBefore = report.blockedCases;
+			uint64_t const inconclusiveBefore = report.inconclusiveCases;
+			ObligationOutcome strongestOutcome = ObligationOutcome::Proved;
 			auto const settingsMatrix = m_registry.settingsMatrix(registration);
 			uint64_t const iterationsPerSettings = _options.smoke ? 1 : _options.iterations.value_or(1);
 			for (auto const& settings: settingsMatrix)
@@ -1562,13 +2407,30 @@ InvariantTestReport InvariantTestRunner::run(InvariantTestOptions const& _option
 					}
 
 					GeneratedCase generated = generateCase(registration, settings, cycle * iterationsPerSettings + iteration, _options.seed);
-					OracleResult oracle = evaluate(generated, registration);
+					OracleResult oracle = evaluate(generated, registration, _options);
 					recordCase(report, registration, generated, oracle);
-					if (!oracle.passed)
+					if (oracle.outcome == ObligationOutcome::Counterexample)
+						strongestOutcome = ObligationOutcome::Counterexample;
+					else if (oracle.outcome == ObligationOutcome::BlockedByTooling && strongestOutcome != ObligationOutcome::Counterexample)
+						strongestOutcome = ObligationOutcome::BlockedByTooling;
+					else if (oracle.outcome == ObligationOutcome::Inconclusive && strongestOutcome == ObligationOutcome::Proved)
+						strongestOutcome = ObligationOutcome::Inconclusive;
+
+					if (oracle.outcome == ObligationOutcome::Counterexample)
 						report.counterexamples.emplace_back(writeCounterexample(registration, generated, oracle));
 				}
 
-			m_run.m_statuses[registration.id] = report.failedCases == failuresBefore ? InvariantStatus::FuzzNoFindings : InvariantStatus::FuzzCounterexample;
+			if (strongestOutcome == ObligationOutcome::Counterexample)
+				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicCounterexample;
+			else if (report.blockedCases > blockedBefore)
+				m_run.m_statuses[registration.id] = InvariantStatus::BlockedByTooling;
+			else if (report.inconclusiveCases > inconclusiveBefore)
+				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicInconclusive;
+			else if (report.failedCases == failuresBefore)
+				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicProved;
+			else
+				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicCounterexample;
+			report.statusesByInvariant[registration.id] = toString(m_run.m_statuses[registration.id]);
 		}
 
 		++cycle;

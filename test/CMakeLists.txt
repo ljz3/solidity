@@ -248,4 +248,6 @@ if (NOT Boost_USE_STATIC_LIBS)
 endif()
 
 add_subdirectory(tools)
-add_subdirectory(evmc)
+if (NOT TARGET evmc)
+    add_subdirectory(evmc)
+endif()

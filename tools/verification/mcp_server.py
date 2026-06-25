@@ -54,7 +54,7 @@ class Backend:
                 return candidate
         raise RuntimeError("Cannot find invariant-verifier backend. Build the tools target or set VERIFICATION_BACKEND.")
 
-    def _run_backend(self, args: list[str]) -> dict[str, Any]:
+    def _run_backend(self, args: list[str], allow_report_failure: bool = False) -> dict[str, Any]:
         command = [
             str(self.binary),
             *args,
@@ -66,6 +66,12 @@ class Backend:
             str(self.artifact_root),
         ]
         completed = subprocess.run(command, cwd=self.repo_root, check=False, text=True, capture_output=True)
+        if completed.returncode != 0 and allow_report_failure and completed.stdout.strip():
+            report = json.loads(completed.stdout)
+            report["backend_exit_code"] = completed.returncode
+            if completed.stderr.strip():
+                report["backend_stderr"] = completed.stderr.strip()
+            return report
         if completed.returncode != 0:
             raise RuntimeError(completed.stderr.strip() or completed.stdout.strip() or "backend command failed")
         return json.loads(completed.stdout)
@@ -187,10 +193,10 @@ class Backend:
         if arguments.get("vm"):
             args += ["--vm", str(arguments["vm"])]
 
-        result = self._run_backend(args)
-        status = "fuzz_counterexample" if result.get("failed_cases", 0) else "fuzz_no_findings"
+        result = self._run_backend(args, allow_report_failure=True)
+        statuses = result.get("statuses_by_invariant") or {}
         for item_id in result.get("selected_ids", []):
-            self.statuses[item_id] = status
+            self.statuses[item_id] = str(statuses.get(item_id) or ("symbolic_counterexample" if result.get("failed_cases", 0) else "symbolic_proved"))
         return result
 
     def job_status(self, job_id: str) -> dict[str, Any]:
