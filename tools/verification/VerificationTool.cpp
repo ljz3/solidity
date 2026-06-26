@@ -307,6 +307,8 @@ std::string generatorFamilyFor(Strategy const& _strategy)
 
 std::string oracleFamilyFor(Strategy const& _strategy)
 {
+	if (_strategy.id == "INV-GLOBAL-009")
+		return "contract_type_code_oracle";
 	if (containsCaseInsensitive(_strategy.className, "ABI") || containsCaseInsensitive(_strategy.fuzzFallback, "abi"))
 		return "abi_formula_oracle";
 	if (containsCaseInsensitive(_strategy.className, "Metadata") || containsCaseInsensitive(_strategy.className, "CBOR"))
@@ -469,6 +471,19 @@ Json typeValueExpected(std::string const& _id, Json const& _input)
 	return expected;
 }
 
+Json contractTypeCodeExpected(std::string const& _id, Json const&)
+{
+	Json expected;
+	expected["backend"] = "standard-json";
+	expected["allowed_derived_base_creation"] = true;
+	expected["allowed_derived_base_runtime"] = true;
+	expected["rejected_direct_self_creation"] = true;
+	expected["rejected_reachable_inherited_cycle"] = true;
+	expected["circular_error_code"] = "7813";
+	expected["id_prefix"] = invariantPrefix(_id);
+	return expected;
+}
+
 Json runtimeExpected(std::string const& _id, Json const&, InvariantTestOptions const& _options)
 {
 	Json expected;
@@ -623,6 +638,15 @@ size_t diagnosticErrorCount(Json const& _output)
 			if (error.value("severity", "") == "error")
 				++count;
 	return count;
+}
+
+bool hasDiagnosticErrorCode(Json const& _output, std::string const& _errorCode)
+{
+	if (_output.contains("errors") && _output["errors"].is_array())
+		for (auto const& error: _output["errors"])
+			if (error.value("severity", "") == "error" && error.value("errorCode", "") == _errorCode)
+				return true;
+	return false;
 }
 
 bool compilationSucceeded(Json const& _output, std::string const& _sourceName = "src/Case.sol", std::string const& _contractName = "C")
@@ -849,6 +873,76 @@ std::string typeCaseSource(GeneratedCase const& _case)
 		"}\n";
 }
 
+struct ContractTypeCodeCase
+{
+	std::string name;
+	std::string source;
+	std::string contractName;
+	bool expectSuccess = false;
+};
+
+std::vector<ContractTypeCodeCase> const& contractTypeCodeCases()
+{
+	static std::vector<ContractTypeCodeCase> const cases{
+		{
+			"allowed_derived_base_creation",
+			"// SPDX-License-Identifier: GPL-3.0\n"
+			"pragma solidity >=0.8.0;\n"
+			"contract Base {}\n"
+			"contract Derived is Base {\n"
+			"    function f() public pure returns (bytes memory) {\n"
+			"        return type(Base).creationCode;\n"
+			"    }\n"
+			"}\n",
+			"Derived",
+			true
+		},
+		{
+			"allowed_derived_base_runtime",
+			"// SPDX-License-Identifier: GPL-3.0\n"
+			"pragma solidity >=0.8.0;\n"
+			"contract Base {}\n"
+			"contract Derived is Base {\n"
+			"    function f() public pure returns (bytes memory) {\n"
+			"        return type(Base).runtimeCode;\n"
+			"    }\n"
+			"}\n",
+			"Derived",
+			true
+		},
+		{
+			"rejected_direct_self_creation",
+			"// SPDX-License-Identifier: GPL-3.0\n"
+			"pragma solidity >=0.8.0;\n"
+			"contract Self {\n"
+			"    function f() public pure returns (bytes memory) {\n"
+			"        return type(Self).creationCode;\n"
+			"    }\n"
+			"}\n",
+			"Self",
+			false
+		},
+		{
+			"rejected_reachable_inherited_cycle",
+			"// SPDX-License-Identifier: GPL-3.0\n"
+			"pragma solidity >=0.8.0;\n"
+			"contract Base {\n"
+			"    function g() public pure returns (bytes memory) {\n"
+			"        return type(Derived).creationCode;\n"
+			"    }\n"
+			"}\n"
+			"contract Derived is Base {\n"
+			"    function f() public pure returns (bytes memory) {\n"
+			"        return type(Base).creationCode;\n"
+			"    }\n"
+			"}\n",
+			"Derived",
+			false
+		}
+	};
+	return cases;
+}
+
 ObservedResult observeTypeValue(GeneratedCase const& _case, InvariantTestRegistration const& _registration)
 {
 	Json output = compileStandardSolidity(_case, typeCaseSource(_case));
@@ -874,6 +968,44 @@ ObservedResult observeTypeValue(GeneratedCase const& _case, InvariantTestRegistr
 		_registration.checker,
 		"StandardCompiler",
 		actual == _case.expectedModel ? "observed type diagnostics matched expected model" : "observed type diagnostics differed from expected model",
+		true,
+		std::move(actual),
+		std::move(evidence)
+	);
+}
+
+ObservedResult observeContractTypeCode(GeneratedCase const& _case, InvariantTestRegistration const& _registration)
+{
+	Json actual;
+	actual["backend"] = "standard-json";
+
+	Json evidence;
+	for (auto const& contractCase: contractTypeCodeCases())
+	{
+		Json output = compileStandardSolidity(_case, contractCase.source);
+		bool const hasCircularError = hasDiagnosticErrorCode(output, "7813");
+		bool const success = compilationSucceeded(output, caseMainSourceName(_case), contractCase.contractName);
+		bool const passedCase = contractCase.expectSuccess ? success : hasCircularError;
+
+		actual[contractCase.name] = passedCase;
+
+		Json caseEvidence;
+		caseEvidence["expected_success"] = contractCase.expectSuccess;
+		caseEvidence["diagnostic_errors"] = diagnosticErrorCount(output);
+		caseEvidence["has_error_7813"] = hasCircularError;
+		caseEvidence["diagnostics"] = diagnosticText(output);
+		caseEvidence["contract_name"] = contractCase.contractName;
+		evidence[contractCase.name] = std::move(caseEvidence);
+	}
+
+	actual["circular_error_code"] = "7813";
+	actual["id_prefix"] = invariantPrefix(_registration.id);
+
+	return observed(
+		actual == _case.expectedModel ? ObligationOutcome::Proved : ObligationOutcome::Counterexample,
+		_registration.checker,
+		"StandardCompiler",
+		actual == _case.expectedModel ? "observed contract bytecode dependency diagnostics matched expected model" : "observed contract bytecode dependency diagnostics differed from expected model",
 		true,
 		std::move(actual),
 		std::move(evidence)
@@ -2223,6 +2355,13 @@ GeneratedCase InvariantTestRunner::generateCase(
 	input["call_depth"] = static_cast<uint64_t>((seed % 8) + 1);
 	input["blocks"] = Json::array({"root", "body"});
 	input["identifiers"] = Json::array({"x", "y", _registration.id});
+	if (_registration.id == "INV-GLOBAL-009")
+		input["bytecode_dependency_cases"] = Json::array({
+			"allowed_derived_base_creation",
+			"allowed_derived_base_runtime",
+			"rejected_direct_self_creation",
+			"rejected_reachable_inherited_cycle"
+		});
 	generated.input = input;
 
 	if (_registration.oracleFamily == "abi_formula_oracle")
@@ -2233,6 +2372,8 @@ GeneratedCase InvariantTestRunner::generateCase(
 		generated.expectedModel = sourceExpected(_registration.id, generated.input);
 	else if (_registration.oracleFamily == "layout_formula_oracle")
 		generated.expectedModel = layoutExpected(_registration.id, generated.input);
+	else if (_registration.oracleFamily == "contract_type_code_oracle")
+		generated.expectedModel = contractTypeCodeExpected(_registration.id, generated.input);
 	else if (_registration.oracleFamily == "type_value_oracle")
 		generated.expectedModel = typeValueExpected(_registration.id, generated.input);
 	else if (_registration.oracleFamily == "runtime_trace_oracle")
@@ -2256,7 +2397,9 @@ OracleResult InvariantTestRunner::evaluate(GeneratedCase const& _case, Invariant
 	result.expected = _case.expectedModel;
 
 	ObservedResult observedResult;
-	if (_registration.oracleFamily == "type_value_oracle")
+	if (_registration.oracleFamily == "contract_type_code_oracle")
+		observedResult = observeContractTypeCode(_case, _registration);
+	else if (_registration.oracleFamily == "type_value_oracle")
 		observedResult = observeTypeValue(_case, _registration);
 	else if (_registration.oracleFamily == "runtime_trace_oracle")
 		observedResult = observeRuntime(_case, _registration, _options);

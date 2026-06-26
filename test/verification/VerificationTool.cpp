@@ -263,6 +263,41 @@ BOOST_AUTO_TEST_CASE(seeded_generation_is_reproducible)
 	BOOST_CHECK(runner.evaluate(first, registration).passed);
 }
 
+BOOST_AUTO_TEST_CASE(global_009_contract_code_dependency_oracle_matches_compiler)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	util::TemporaryDirectory tempDir("verification-tool-test");
+	VerificationRun run(invariants, strategies, "0.8.36", tempDir.path());
+	InvariantTestRunner runner(run);
+	InvariantTestRegistry testRegistry(invariants, strategies);
+
+	auto const& registration = testRegistry.registrationById("INV-GLOBAL-009");
+	BOOST_CHECK_EQUAL(registration.oracleFamily, "contract_type_code_oracle");
+	auto const settings = testRegistry.settingsMatrix(registration).front();
+	auto generated = runner.generateCase(registration, settings, 0, 7001);
+	BOOST_REQUIRE(generated.input.contains("bytecode_dependency_cases"));
+	BOOST_CHECK_EQUAL(generated.expectedModel["allowed_derived_base_creation"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(generated.expectedModel["allowed_derived_base_runtime"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(generated.expectedModel["rejected_direct_self_creation"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(generated.expectedModel["rejected_reachable_inherited_cycle"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(generated.expectedModel["circular_error_code"].get<std::string>(), "7813");
+
+	auto result = runner.evaluate(generated, registration);
+	BOOST_REQUIRE(result.backendObserved);
+	BOOST_CHECK(result.passed);
+	BOOST_CHECK(result.outcome == ObligationOutcome::Proved);
+	BOOST_CHECK_EQUAL(result.actual["allowed_derived_base_creation"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(result.actual["allowed_derived_base_runtime"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(result.actual["rejected_direct_self_creation"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(result.actual["rejected_reachable_inherited_cycle"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(result.actual["circular_error_code"].get<std::string>(), "7813");
+	BOOST_CHECK_EQUAL(result.evidence["allowed_derived_base_creation"]["diagnostic_errors"].get<size_t>(), 0);
+	BOOST_CHECK_EQUAL(result.evidence["allowed_derived_base_runtime"]["diagnostic_errors"].get<size_t>(), 0);
+	BOOST_CHECK_EQUAL(result.evidence["rejected_direct_self_creation"]["has_error_7813"].get<bool>(), true);
+	BOOST_CHECK_EQUAL(result.evidence["rejected_reachable_inherited_cycle"]["has_error_7813"].get<bool>(), true);
+}
+
 BOOST_AUTO_TEST_CASE(evaluate_fails_when_expected_model_differs_from_backend_observation)
 {
 	auto invariants = registry();

@@ -54,9 +54,9 @@ These invariants cover denomination suffixes, cryptographic/math built-ins, and 
 ### INV-GLOBAL-009 - Contract Type Information
 
 - Formal statement: For contract type `C`, `type(C).name` is the contract name, `type(C).creationCode` is a memory byte array containing creation bytecode, and `type(C).runtimeCode` is a memory byte array containing runtime bytecode.
-- Interpretation: `type(C)` exposes compile-time contract metadata as values.
-- Preconditions/scope: `creationCode` and `runtimeCode` cannot be accessed in `C` itself or derived contracts.
-- Citations: `docs/units-and-global-variables.rst` section "Type Information", lines 383-411.
+- Interpretation: `type(C)` exposes compile-time contract metadata as values, with code access guarded against circular bytecode dependencies.
+- Preconditions/scope: `creationCode` and `runtimeCode` access is rejected when the emitted bytecode would create a circular bytecode dependency involving the referenced contract. Direct self-access is rejected. Derived-to-base access is allowed when it creates only a one-way dependency from derived bytecode to base bytecode.
+- Citations: `docs/units-and-global-variables.rst` section "Type Information", lines 383-414.
 
 ### INV-GLOBAL-010 - Interface Identifier
 

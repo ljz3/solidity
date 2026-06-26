@@ -396,9 +396,12 @@ The following properties are available for a contract type ``C``:
     Memory byte array that contains the creation bytecode of the contract.
     This can be used in inline assembly to build custom creation routines,
     especially by using the ``create2`` opcode.
-    This property can **not** be accessed in the contract itself or any
-    derived contract. It causes the bytecode to be included in the bytecode
-    of the call site and thus circular references like that are not possible.
+    This property causes the referenced contract bytecode to be included in
+    the bytecode of the call site and can therefore not be accessed when that
+    would create a circular bytecode dependency. Direct access from ``C`` to
+    ``type(C).creationCode`` is rejected. Access from a derived contract to a
+    base contract is allowed when it only creates a one-way dependency from the
+    derived contract bytecode to the base contract bytecode.
 
 ``type(C).runtimeCode``
     Memory byte array that contains the runtime bytecode of the contract.
@@ -407,8 +410,8 @@ The following properties are available for a contract type ``C``:
     different from the actually deployed bytecode. Also note that libraries
     modify their runtime bytecode at time of deployment to guard against
     regular calls.
-    The same restrictions as with ``.creationCode`` also apply for this
-    property.
+    The same circular bytecode dependency restriction as with
+    ``.creationCode`` also applies for this property.
 
 In addition to the properties above, the following properties are available
 for an interface type ``I``:
@@ -443,4 +446,3 @@ These keywords are reserved in Solidity. They might become part of the syntax in
 
     There are also names which will be considered Yul reserved identifiers in the future:
     ``basefee``, ``blobbasefee``, ``blobhash``, ``clz``, ``memoryguard``, ``mcopy``, ``prevrandao``, ``tload``, ``tstore``.
-
