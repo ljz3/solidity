@@ -1,0 +1,44 @@
+{
+  "artifact_directory": ".invariant-runs/run-63cc68254c32-1782396614966769",
+  "backend_version": "verification-tool/1",
+  "blocked_cases": 0,
+  "cases_by_class": {
+    "Metadata and CBOR": 4480
+  },
+  "cases_by_invariant": {
+    "INV-COMP-001": 640,
+    "INV-COMP-002": 640,
+    "INV-COMP-003": 640,
+    "INV-COMP-004": 640,
+    "INV-COMP-005": 640,
+    "INV-COMP-006": 640,
+    "INV-COMP-007": 640
+  },
+  "counterexamples": [],
+  "failed_cases": 0,
+  "inconclusive_cases": 0,
+  "interrupted": false,
+  "passed_cases": 4480,
+  "registry_hash": "63cc68254c3204bf7b955265cadf2ce1da3bd9fa3153412eff83308916dea9fb",
+  "run_id": "run-63cc68254c32-1782396614966769",
+  "selected_ids": [
+    "INV-COMP-001",
+    "INV-COMP-002",
+    "INV-COMP-003",
+    "INV-COMP-004",
+    "INV-COMP-005",
+    "INV-COMP-006",
+    "INV-COMP-007"
+  ],
+  "solidity_version": "0.8.36",
+  "statuses_by_invariant": {
+    "INV-COMP-001": "symbolic_proved",
+    "INV-COMP-002": "symbolic_proved",
+    "INV-COMP-003": "symbolic_proved",
+    "INV-COMP-004": "symbolic_proved",
+    "INV-COMP-005": "symbolic_proved",
+    "INV-COMP-006": "symbolic_proved",
+    "INV-COMP-007": "symbolic_proved"
+  },
+  "total_cases": 4480
+}

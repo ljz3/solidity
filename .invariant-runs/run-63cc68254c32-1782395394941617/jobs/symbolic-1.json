@@ -1,0 +1,14 @@
+{
+  "artifact_directory": ".invariant-runs/run-63cc68254c32-1782395394941617",
+  "created_symbolic_attempts": [
+    "INV-ABI-001"
+  ],
+  "ids": [
+    "INV-ABI-001"
+  ],
+  "job_id": "symbolic-1",
+  "latest_log_excerpt": "Recorded symbolic-first attempts for 1 invariant(s).",
+  "run_id": "run-63cc68254c32-1782395394941617",
+  "state": "completed",
+  "type": "symbolic"
+}

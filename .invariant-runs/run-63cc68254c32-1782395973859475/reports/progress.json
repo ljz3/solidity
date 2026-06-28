@@ -1,0 +1,26 @@
+{
+  "artifact_directory": ".invariant-runs/run-63cc68254c32-1782395973859475",
+  "backend_version": "verification-tool/1",
+  "blocked_cases": 0,
+  "cases_by_class": {
+    "ABI encoding algebra": 6
+  },
+  "cases_by_invariant": {
+    "INV-ABI-001": 6
+  },
+  "counterexamples": [],
+  "failed_cases": 0,
+  "inconclusive_cases": 0,
+  "interrupted": false,
+  "passed_cases": 6,
+  "registry_hash": "63cc68254c3204bf7b955265cadf2ce1da3bd9fa3153412eff83308916dea9fb",
+  "run_id": "run-63cc68254c32-1782395973859475",
+  "selected_ids": [
+    "INV-ABI-001"
+  ],
+  "solidity_version": "0.8.36",
+  "statuses_by_invariant": {
+    "INV-ABI-001": "symbolic_proved"
+  },
+  "total_cases": 6
+}

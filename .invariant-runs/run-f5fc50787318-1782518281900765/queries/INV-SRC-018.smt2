@@ -1,0 +1,12 @@
+; INV-SRC-018
+; builder: AlgebraicSMTObligation
+; class: Remappings
+; strategy: Remapping match, domain limitation, and priority checks
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 18))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(assert (not (= wordSizeBytes 32)))
+(check-sat)

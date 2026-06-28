@@ -1,0 +1,11 @@
+; INV-LAYOUT-010
+; builder: AlgebraicSMTObligation
+; class: Dynamic storage, mappings, bytes, strings
+; strategy: Slot formula, key encoding, nested array, and short/long bytes/string obligations
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 10))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

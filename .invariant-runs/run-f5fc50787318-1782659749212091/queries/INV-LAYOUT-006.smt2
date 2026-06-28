@@ -1,0 +1,11 @@
+; INV-LAYOUT-006
+; builder: CompilerOutputObligation
+; class: Static, transient, and custom storage layout
+; strategy: Compiler-output plus SMT layout arithmetic for storage spaces, packing, inheritance order, and layout-at base
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 6))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

@@ -1,0 +1,11 @@
+; INV-CONTRACT-028
+; builder: FrontendStaticObligation
+; class: Inheritance and overriding
+; strategy: C3 linearization, override eligibility, specifier, shadowing, and dynamic dispatch checks
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 28))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

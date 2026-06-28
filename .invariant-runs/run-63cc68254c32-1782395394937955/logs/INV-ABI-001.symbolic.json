@@ -1,0 +1,20 @@
+{
+  "backend_version": "verification-tool/1",
+  "id": "INV-ABI-001",
+  "job_id": "fuzz-1",
+  "priority": 80,
+  "reason": "SMT obligation was emitted and the configured in-repo solver path returned a result.",
+  "registry_hash": "63cc68254c3204bf7b955265cadf2ce1da3bd9fa3153412eff83308916dea9fb",
+  "run_id": "run-63cc68254c32-1782395394937955",
+  "solidity_version": "0.8.36",
+  "solver": {
+    "available": true,
+    "response": "unsat",
+    "result": "unsat"
+  },
+  "solver_result": "unsat",
+  "status": "symbolic_proved",
+  "symbolic_builder": "AlgebraicSMTObligation",
+  "symbolic_strategy": "SMT byte-vector/integer obligations over selectors, lengths, offsets, padding, and helper equivalences",
+  "timeout_seconds": 30
+}

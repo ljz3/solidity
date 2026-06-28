@@ -74,6 +74,8 @@ void usage()
 		"  --seconds <n>              Run tests until the time budget expires\n"
 		"  --smoke                    One generated case per invariant per legal settings point\n"
 		"  --vm <path>                Runtime VM path, or set ETH_EVMONE\n"
+		"  --include-known-true-positives\n"
+		"                             Include patched-out true positives in test selection\n"
 		"  --format <json|markdown>   Progress output format\n"
 		"  --kind <kind>              Artifact kind: logs, queries, counterexamples, coverage, reports, all\n";
 }
@@ -162,6 +164,7 @@ InvariantTestOptions testOptionsFromArgs(std::vector<std::string> const& _args)
 
 	if (auto vm = optionValue(_args, "--vm"))
 		options.vmPath = *vm;
+	options.includeKnownTruePositives = hasFlag(_args, "--include-known-true-positives");
 	options.continuous = modeCount == 0;
 	options.stopRequested = [] { return g_stopRequested.load(); };
 	return options;

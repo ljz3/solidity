@@ -1,0 +1,20 @@
+{
+  "backend_version": "verification-tool/1",
+  "id": "INV-CALL-009",
+  "job_id": "symbolic-1",
+  "priority": 60,
+  "reason": "SMT obligation was emitted and the configured in-repo solver path returned a result.",
+  "registry_hash": "f5fc50787318162ab152f2858f2ee7135f4cbf2e854abaa3bc9b8dcefb7390cb",
+  "run_id": "run-f5fc50787318-1782518281900765",
+  "solidity_version": "0.8.36",
+  "solver": {
+    "available": true,
+    "response": "unsat",
+    "result": "unsat"
+  },
+  "solver_result": "unsat",
+  "status": "symbolic_proved",
+  "symbolic_builder": "AlgebraicSMTObligation",
+  "symbolic_strategy": "SMT obligation over default(T) and compiler initialization checks",
+  "timeout_seconds": 30
+}

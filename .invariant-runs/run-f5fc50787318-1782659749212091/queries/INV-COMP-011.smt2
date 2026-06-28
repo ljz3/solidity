@@ -1,0 +1,11 @@
+; INV-COMP-011
+; builder: YulOptimizerObligation
+; class: Yul optimizer structural contracts
+; strategy: Yul AST pass obligations for uniqueness, normal form, removal scope, and retained side effects
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 11))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

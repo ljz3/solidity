@@ -1,0 +1,1 @@
+./build-verification/solc/solc --pretty-json --combined-json abi,bin-runtime .invariant-runs/manual-counterexamples/INV-GLOBAL-009/type-code-derived/case.sol

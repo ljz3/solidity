@@ -1,0 +1,11 @@
+; INV-ABI-014
+; builder: CompilerOutputObligation
+; class: Event/error wire format
+; strategy: Compiler-output and SMT obligations over topics, selectors, indexed hashing, and custom error payloads
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 14))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

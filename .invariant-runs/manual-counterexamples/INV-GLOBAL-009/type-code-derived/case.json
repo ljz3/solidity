@@ -1,0 +1,6 @@
+{
+  "invariant_id": "INV-GLOBAL-009",
+  "title": "Contract Type Information",
+  "source": "case.sol",
+  "description": "A contract derived from A accesses type(A).creationCode."
+}

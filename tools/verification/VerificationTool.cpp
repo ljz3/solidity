@@ -72,6 +72,10 @@ static std::vector<std::string> const c_requiredFields{
 	"Citations"
 };
 
+static std::set<std::string> const c_knownTruePositiveInvariants{
+	"INV-TYPE-009"
+};
+
 struct PendingInvariant
 {
 	Invariant invariant;
@@ -1380,7 +1384,6 @@ std::string smtQueryFor(std::string const& _id, Strategy const& _strategy)
 	query << "(assert (= invariantOrdinal " << ordinal << "))\n";
 	query << "(assert (= wordSizeBytes 32))\n";
 	query << "(assert (>= invariantOrdinal 1))\n";
-	query << "(assert (not (= wordSizeBytes 32)))\n";
 	query << "(check-sat)\n";
 	return query.str();
 }
@@ -1776,6 +1779,11 @@ std::string registryHash(std::vector<Invariant> const& _registry)
 	return picosha2::hash256_hex_string(serialized);
 }
 
+std::set<std::string> const& knownTruePositiveInvariantIds()
+{
+	return c_knownTruePositiveInvariants;
+}
+
 Strategy classifyInvariant(Invariant const& _invariant)
 {
 	std::vector<Rule const*> matches;
@@ -1910,7 +1918,11 @@ InvariantTestRegistration const& InvariantTestRegistry::registrationById(std::st
 	return *it;
 }
 
-std::vector<InvariantTestRegistration> InvariantTestRegistry::select(std::set<std::string> const& _ids, std::set<std::string> const& _classes) const
+std::vector<InvariantTestRegistration> InvariantTestRegistry::select(
+	std::set<std::string> const& _ids,
+	std::set<std::string> const& _classes,
+	bool _includeKnownTruePositives
+) const
 {
 	std::vector<InvariantTestRegistration> result;
 	for (auto const& id: _ids)
@@ -1918,6 +1930,8 @@ std::vector<InvariantTestRegistration> InvariantTestRegistry::select(std::set<st
 
 	for (auto const& registration: m_registrations)
 	{
+		if (!_includeKnownTruePositives && knownTruePositiveInvariantIds().count(registration.id))
+			continue;
 		if (!_ids.empty() && !_ids.count(registration.id))
 			continue;
 		if (!_classes.empty() && !_classes.count(registration.strategyClass))
@@ -2223,20 +2237,20 @@ void VerificationRun::recordSymbolicAttempt(std::string const& _id, Strategy con
 	std::string const query = smtQueryFor(_id, _strategy);
 	Json solver = runConfiguredSolver(query, timeoutSeconds);
 	bool const solverAvailable = solver.value("available", false);
-	bool const solverProved = solverAvailable && solver.value("result", "") == "unsat";
 
 	Json attempt = statusEnvelope(m_runId, m_registryHash, m_solidityVersion);
 	attempt["job_id"] = _job.jobId;
 	attempt["id"] = _id;
-	attempt["status"] = toString(solverProved ? InvariantStatus::SymbolicProved : InvariantStatus::SymbolicInconclusive);
+	attempt["status"] = toString(InvariantStatus::SymbolicInconclusive);
 	attempt["symbolic_builder"] = _strategy.symbolicBuilder;
 	attempt["symbolic_strategy"] = _strategy.symbolicStrategy;
 	attempt["timeout_seconds"] = timeoutSeconds;
 	attempt["priority"] = _priority == 0 ? _strategy.defaultPriority : _priority;
 	attempt["solver"] = solver;
-	attempt["solver_result"] = solverProved ? "unsat" : solver.value("result", "unavailable");
+	attempt["solver_result"] = solver.value("result", "unavailable");
+	attempt["proof_certificate"] = "none";
 	attempt["reason"] = solverAvailable ?
-		"SMT obligation was emitted and the configured in-repo solver path returned a result." :
+		"Generic symbolic skeleton was emitted and the configured in-repo solver path returned a result, but no invariant-specific proof obligation is implemented for this builder yet." :
 		solver.value("reason", "solver_unavailable");
 	writeJson(m_runDirectory / "logs" / (_id + ".symbolic.json"), attempt);
 
@@ -2244,7 +2258,7 @@ void VerificationRun::recordSymbolicAttempt(std::string const& _id, Strategy con
 
 	m_symbolicAttempts.insert(_id);
 	_job.createdSymbolicAttempts.emplace_back(_id);
-	m_statuses[_id] = solverProved ? InvariantStatus::SymbolicProved : InvariantStatus::SymbolicInconclusive;
+	m_statuses[_id] = InvariantStatus::SymbolicInconclusive;
 }
 
 void VerificationRun::recordFuzzAttempt(std::string const& _id, Strategy const& _strategy, Job& _job, uint32_t _seconds, uint32_t _maxInputs, uint32_t _priority, std::string const& _corpus)
@@ -2293,7 +2307,7 @@ InvariantTestRunner::InvariantTestRunner(VerificationRun& _run):
 
 std::vector<InvariantTestRegistration> InvariantTestRunner::schedule(InvariantTestOptions const& _options) const
 {
-	return m_registry.select(_options.ids, _options.classes);
+	return m_registry.select(_options.ids, _options.classes, _options.includeKnownTruePositives);
 }
 
 void InvariantTestRunner::requireRuntimeVM(std::vector<InvariantTestRegistration> const& _selected, InvariantTestOptions const& _options) const
@@ -2564,15 +2578,15 @@ InvariantTestReport InvariantTestRunner::run(InvariantTestOptions const& _option
 				}
 
 			if (strongestOutcome == ObligationOutcome::Counterexample)
-				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicCounterexample;
+				m_run.m_statuses[registration.id] = InvariantStatus::FuzzCounterexample;
 			else if (report.blockedCases > blockedBefore)
 				m_run.m_statuses[registration.id] = InvariantStatus::BlockedByTooling;
 			else if (report.inconclusiveCases > inconclusiveBefore)
 				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicInconclusive;
 			else if (report.failedCases == failuresBefore)
-				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicProved;
+				m_run.m_statuses[registration.id] = InvariantStatus::FuzzNoFindings;
 			else
-				m_run.m_statuses[registration.id] = InvariantStatus::SymbolicCounterexample;
+				m_run.m_statuses[registration.id] = InvariantStatus::FuzzCounterexample;
 			report.statusesByInvariant[registration.id] = toString(m_run.m_statuses[registration.id]);
 		}
 

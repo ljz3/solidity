@@ -1,0 +1,77 @@
+{
+  "invariant_id": "INV-TYPE-009",
+  "backend": "standard-json",
+  "compilation_success": true,
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "errorCode": "3805",
+      "message": "This is a pre-release compiler version, please do not use it in production."
+    },
+    {
+      "severity": "warning",
+      "errorCode": "9170",
+      "message": "Comparison of variables of contract type is deprecated and scheduled for removal. Use an explicit cast to address type and compare the addresses instead."
+    },
+    {
+      "severity": "warning",
+      "errorCode": "9170",
+      "message": "Comparison of variables of contract type is deprecated and scheduled for removal. Use an explicit cast to address type and compare the addresses instead."
+    }
+  ],
+  "contracts_emitted": [
+    "C",
+    "D"
+  ],
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "contract D",
+          "name": "a",
+          "type": "address"
+        },
+        {
+          "internalType": "contract D",
+          "name": "b",
+          "type": "address"
+        }
+      ],
+      "name": "eq",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "contract D",
+          "name": "a",
+          "type": "address"
+        },
+        {
+          "internalType": "contract D",
+          "name": "b",
+          "type": "address"
+        }
+      ],
+      "name": "ne",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    }
+  ],
+  "bytecode_object_length": 1218
+}

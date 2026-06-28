@@ -1,0 +1,1 @@
+{"invariant_id":"INV-TYPE-009","case":"contract-equality-operator","expected_compilation_success":false,"actual_compilation_success":true,"actual_warning_codes":["9170","9170"],"classification":"candidate_true_positive"}

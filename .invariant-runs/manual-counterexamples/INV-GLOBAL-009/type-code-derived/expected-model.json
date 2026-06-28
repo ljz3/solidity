@@ -1,0 +1,10 @@
+{
+  "compilation_success": false,
+  "expected_diagnostic": "Access to type(A).creationCode is rejected because the access occurs in C, a contract derived from A.",
+  "spec_basis": {
+    "source_file": "verification/globals-and-builtins.md",
+    "invariant_id": "INV-GLOBAL-009",
+    "preconditions_scope": "`creationCode` and `runtimeCode` cannot be accessed in `C` itself or derived contracts.",
+    "docs_citation": "docs/units-and-global-variables.rst lines 395-410"
+  }
+}

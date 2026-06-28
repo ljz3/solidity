@@ -196,7 +196,7 @@ class Backend:
         result = self._run_backend(args, allow_report_failure=True)
         statuses = result.get("statuses_by_invariant") or {}
         for item_id in result.get("selected_ids", []):
-            self.statuses[item_id] = str(statuses.get(item_id) or ("symbolic_counterexample" if result.get("failed_cases", 0) else "symbolic_proved"))
+            self.statuses[item_id] = str(statuses.get(item_id) or ("fuzz_counterexample" if result.get("failed_cases", 0) else "fuzz_no_findings"))
         return result
 
     def job_status(self, job_id: str) -> dict[str, Any]:

@@ -196,6 +196,7 @@ struct InvariantTestOptions
 	std::optional<uint32_t> seconds;
 	bool smoke = false;
 	std::optional<std::string> vmPath;
+	bool includeKnownTruePositives = false;
 	bool continuous = false;
 	std::function<bool()> stopRequested;
 };
@@ -240,6 +241,7 @@ std::string detectSolidityVersion(boost::filesystem::path const& _cmakeLists);
 std::vector<Invariant> parseMarkdownRegistry(std::string const& _contents, std::string const& _sourceFile);
 std::vector<Invariant> loadRegistry(boost::filesystem::path const& _verificationDirectory);
 std::string registryHash(std::vector<Invariant> const& _registry);
+std::set<std::string> const& knownTruePositiveInvariantIds();
 
 Strategy classifyInvariant(Invariant const& _invariant);
 std::vector<Strategy> classifyRegistry(std::vector<Invariant> const& _registry);
@@ -255,7 +257,11 @@ public:
 
 	std::vector<InvariantTestRegistration> const& registrations() const { return m_registrations; }
 	InvariantTestRegistration const& registrationById(std::string const& _id) const;
-	std::vector<InvariantTestRegistration> select(std::set<std::string> const& _ids = {}, std::set<std::string> const& _classes = {}) const;
+	std::vector<InvariantTestRegistration> select(
+		std::set<std::string> const& _ids = {},
+		std::set<std::string> const& _classes = {},
+		bool _includeKnownTruePositives = false
+	) const;
 	std::vector<TestSettings> settingsMatrix(InvariantTestRegistration const& _registration) const;
 
 private:

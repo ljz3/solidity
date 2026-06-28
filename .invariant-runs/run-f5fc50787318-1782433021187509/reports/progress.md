@@ -1,0 +1,71 @@
+# Invariant Test Progress
+
+- Run ID: `run-f5fc50787318-1782433021187509`
+- Registry hash: `f5fc50787318162ab152f2858f2ee7135f4cbf2e854abaa3bc9b8dcefb7390cb`
+- Solidity version: `0.8.36`
+- Selected invariants: 202
+- Total cases: 10580
+- Passed cases: 10580
+- Failed cases: 0
+- Inconclusive cases: 0
+- Blocked cases: 0
+- Interrupted: no
+
+## Cases by class
+
+- `ABI JSON schema`: 180
+- `ABI encoding algebra`: 780
+- `ABI type projection`: 120
+- `Address and contract types`: 80
+- `CLI/HFL paths`: 240
+- `Constants and immutables`: 120
+- `Constructors and abstract contracts`: 160
+- `Contract creation semantics`: 80
+- `Custom errors`: 80
+- `Default values`: 40
+- `Dynamic storage, mappings, bytes, strings`: 200
+- `Enums, UDVTs, and function types`: 160
+- `Evaluation, scoping, unchecked, require, try target`: 240
+- `Event/error wire format`: 240
+- `Exceptions and error dispatch`: 240
+- `Fixed bytes, arrays, bytes/string, memory arrays, slices`: 280
+- `Fixed point limitation`: 40
+- `Hash and signature built-ins`: 80
+- `Import symbol semantics`: 180
+- `Inheritance and overriding`: 400
+- `Interfaces`: 80
+- `Internal/external calls`: 120
+- `Layout stability and JSON shape`: 120
+- `Libraries`: 200
+- `Literals`: 200
+- `Mappings`: 120
+- `Memory and calldata layout`: 200
+- `Metadata and CBOR`: 2240
+- `Modifiers`: 160
+- `Mutability restrictions`: 120
+- `Named calls and creation availability`: 120
+- `Operators, ternary, delete`: 120
+- `Overload rules`: 80
+- `Packed encoding`: 60
+- `Primitive value types and integer operators`: 280
+- `Receive/fallback shape and dispatch`: 80
+- `Reference data locations and alias/copy`: 80
+- `Remappings`: 180
+- `SPDX and pragmas`: 240
+- `Static, transient, and custom storage layout`: 240
+- `Transient storage runtime`: 160
+- `URL imports`: 60
+- `Unit suffixes`: 80
+- `VFS and import resolution`: 360
+- `Visibility and getters`: 160
+- `Yul control flow`: 60
+- `Yul declarations and assignment`: 40
+- `Yul formal evaluation`: 80
+- `Yul optimizer semantic/store contracts`: 40
+- `Yul optimizer structural contracts`: 80
+- `Yul scoping, closures, value counts, type conversion`: 80
+- `Yul syntax and literals`: 80
+- `addmod and mulmod`: 40
+- `erc7201 formula`: 40
+- `type(...) introspection`: 120
+- `using for`: 120

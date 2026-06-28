@@ -1,0 +1,20 @@
+{
+  "backend_version": "verification-tool/1",
+  "id": "INV-TYPE-032",
+  "job_id": "symbolic-1",
+  "priority": 70,
+  "reason": "SMT obligation was emitted and the configured in-repo solver path returned a result.",
+  "registry_hash": "f5fc50787318162ab152f2858f2ee7135f4cbf2e854abaa3bc9b8dcefb7390cb",
+  "run_id": "run-f5fc50787318-1782518281900765",
+  "solidity_version": "0.8.36",
+  "solver": {
+    "available": true,
+    "response": "unsat",
+    "result": "unsat"
+  },
+  "solver_result": "unsat",
+  "status": "symbolic_proved",
+  "symbolic_builder": "ExecutionSMTObligation",
+  "symbolic_strategy": "Common-type, selective ternary evaluation, and delete-effect obligations",
+  "timeout_seconds": 60
+}

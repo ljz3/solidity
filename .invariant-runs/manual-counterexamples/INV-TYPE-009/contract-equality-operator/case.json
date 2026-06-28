@@ -1,0 +1,16 @@
+{
+  "invariant_id": "INV-TYPE-009",
+  "title": "Contract Type Representation And Members",
+  "source_file": "verification/types-and-values.md",
+  "source_line": 75,
+  "input_kind": "standard-json-solidity-source",
+  "operator_expressions": [
+    "a == b",
+    "a != b"
+  ],
+  "preconditions": {
+    "D_is_contract_type": true,
+    "a_and_b_have_static_type_D": true,
+    "operators_are_applied_directly_to_contract_type_values": true
+  }
+}

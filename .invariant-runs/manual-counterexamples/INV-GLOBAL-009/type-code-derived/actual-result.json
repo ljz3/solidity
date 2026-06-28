@@ -1,0 +1,11 @@
+{
+  "compilation_success": true,
+  "diagnostic_errors": 0,
+  "observed": "The compiler accepts case.sol and emits ABI plus runtime bytecode for contract C.",
+  "evidence": {
+    "contract": "C",
+    "function": "f()",
+    "forbidden_expression": "type(A).creationCode",
+    "call_site": "contract C is A"
+  }
+}

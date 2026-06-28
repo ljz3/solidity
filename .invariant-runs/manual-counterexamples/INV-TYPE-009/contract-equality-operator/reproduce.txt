@@ -1,0 +1,1 @@
+./build-verification/solc/solc --standard-json < .invariant-runs/manual-counterexamples/INV-TYPE-009/contract-equality-operator/settings.json

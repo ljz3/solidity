@@ -160,7 +160,12 @@ BOOST_AUTO_TEST_CASE(symbolic_attempt_is_recorded_before_fuzz_fallback)
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "coverage" / (id + ".json")));
 	std::string const query = readFile(run.artifactDirectory() / "queries" / (id + ".smt2"));
 	BOOST_CHECK(boost::algorithm::contains(query, "(assert"));
+	BOOST_CHECK(!boost::algorithm::contains(query, "(assert (not (= wordSizeBytes 32)))"));
 	BOOST_CHECK(!boost::algorithm::contains(query, "concrete obligation encoding is supplied"));
+	std::string const symbolicLog = readFile(run.artifactDirectory() / "logs" / (id + ".symbolic.json"));
+	BOOST_CHECK(boost::algorithm::contains(symbolicLog, "symbolic_inconclusive"));
+	BOOST_CHECK(boost::algorithm::contains(symbolicLog, "proof_certificate"));
+	BOOST_CHECK(boost::algorithm::contains(symbolicLog, "none"));
 }
 
 BOOST_AUTO_TEST_CASE(job_status_transitions_are_deterministic)
@@ -244,6 +249,36 @@ BOOST_AUTO_TEST_CASE(executable_test_registry_covers_every_invariant)
 		BOOST_CHECK(!boost::algorithm::icontains(registration.checker, "placeholder"));
 		BOOST_CHECK(!boost::algorithm::icontains(registration.checker, "pass-through"));
 	}
+}
+
+BOOST_AUTO_TEST_CASE(known_true_positive_exclusion_keeps_registry_complete)
+{
+	auto invariants = registry();
+	auto strategies = classifyRegistry(invariants);
+	InvariantTestRegistry testRegistry(invariants, strategies);
+
+	BOOST_REQUIRE_EQUAL(invariants.size(), 202);
+	BOOST_REQUIRE_EQUAL(testRegistry.registrations().size(), 202);
+	BOOST_REQUIRE(knownTruePositiveInvariantIds().count("INV-TYPE-009"));
+	BOOST_CHECK(std::any_of(invariants.begin(), invariants.end(), [](Invariant const& _invariant) {
+		return _invariant.id == "INV-TYPE-009";
+	}));
+
+	auto broadSelection = testRegistry.select();
+	BOOST_CHECK_EQUAL(broadSelection.size(), 201);
+	BOOST_CHECK(std::none_of(broadSelection.begin(), broadSelection.end(), [](InvariantTestRegistration const& _registration) {
+		return _registration.id == "INV-TYPE-009";
+	}));
+
+	BOOST_CHECK_THROW(testRegistry.select({"INV-TYPE-009"}), std::runtime_error);
+
+	auto mixedSelection = testRegistry.select({"INV-TYPE-009", "INV-ABI-001"});
+	BOOST_REQUIRE_EQUAL(mixedSelection.size(), 1);
+	BOOST_CHECK_EQUAL(mixedSelection.front().id, "INV-ABI-001");
+
+	auto overrideSelection = testRegistry.select({"INV-TYPE-009"}, {}, true);
+	BOOST_REQUIRE_EQUAL(overrideSelection.size(), 1);
+	BOOST_CHECK_EQUAL(overrideSelection.front().id, "INV-TYPE-009");
 }
 
 BOOST_AUTO_TEST_CASE(seeded_generation_is_reproducible)
@@ -374,7 +409,7 @@ BOOST_AUTO_TEST_CASE(smoke_runner_writes_reports_and_logs)
 	BOOST_CHECK_EQUAL(report.failedCases, 0);
 	BOOST_CHECK(report.totalCases > 0);
 	BOOST_CHECK_EQUAL(report.totalCases, report.passedCases);
-	BOOST_CHECK(run.status("INV-ABI-001") == InvariantStatus::SymbolicProved);
+	BOOST_CHECK(run.status("INV-ABI-001") == InvariantStatus::FuzzNoFindings);
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "reports" / "progress.json"));
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "reports" / "progress.md"));
 	BOOST_CHECK(fs::exists(run.artifactDirectory() / "logs" / "INV-ABI-001.test.jsonl"));

@@ -1,0 +1,16 @@
+{
+  "backend_version": "verification-tool/1",
+  "class": "ABI encoding algebra",
+  "corpus": "",
+  "fuzzer": "invariant_abi_fuzzer",
+  "id": "INV-ABI-001",
+  "job_id": "fuzz-1",
+  "max_inputs": 0,
+  "priority": 80,
+  "reason": "Fuzz fallback was scheduled after a symbolic attempt record; executable generated oracle runs are available through invariant-verifier test.",
+  "registry_hash": "63cc68254c3204bf7b955265cadf2ce1da3bd9fa3153412eff83308916dea9fb",
+  "run_id": "run-63cc68254c32-1782395394937955",
+  "seconds": 0,
+  "solidity_version": "0.8.36",
+  "status": "blocked_by_tooling"
+}

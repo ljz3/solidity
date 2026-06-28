@@ -1,0 +1,20 @@
+{
+  "backend_version": "verification-tool/1",
+  "id": "INV-CONTRACT-025",
+  "job_id": "symbolic-1",
+  "priority": 65,
+  "reason": "SMT obligation was emitted and the configured in-repo solver path returned a result.",
+  "registry_hash": "f5fc50787318162ab152f2858f2ee7135f4cbf2e854abaa3bc9b8dcefb7390cb",
+  "run_id": "run-f5fc50787318-1782518281900765",
+  "solidity_version": "0.8.36",
+  "solver": {
+    "available": true,
+    "response": "unsat",
+    "result": "unsat"
+  },
+  "solver_result": "unsat",
+  "status": "symbolic_proved",
+  "symbolic_builder": "FrontendStaticObligation",
+  "symbolic_strategy": "C3 linearization, override eligibility, specifier, shadowing, and dynamic dispatch checks",
+  "timeout_seconds": 10
+}

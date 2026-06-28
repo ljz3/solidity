@@ -1,0 +1,11 @@
+; INV-CONTRACT-029
+; builder: FrontendStaticObligation
+; class: Constructors and abstract contracts
+; strategy: Constructor graph, runtime-code exclusion, argument completeness, uniqueness, and abstract-instantiation checks
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 29))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

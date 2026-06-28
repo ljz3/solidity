@@ -1,0 +1,11 @@
+; INV-ABI-009
+; builder: AlgebraicSMTObligation
+; class: ABI encoding algebra
+; strategy: SMT byte-vector/integer obligations over selectors, lengths, offsets, padding, and helper equivalences
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 9))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

@@ -1,0 +1,11 @@
+; INV-CONTRACT-013
+; builder: CompilerOutputObligation
+; class: Constants and immutables
+; strategy: Storage exclusion, immutable patching, and constant-expression compiler-output checks
+(set-logic ALL)
+(declare-const invariantOrdinal Int)
+(declare-const wordSizeBytes Int)
+(assert (= invariantOrdinal 13))
+(assert (= wordSizeBytes 32))
+(assert (>= invariantOrdinal 1))
+(check-sat)

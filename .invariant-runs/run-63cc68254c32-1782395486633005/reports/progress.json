@@ -1,0 +1,26 @@
+{
+  "artifact_directory": ".invariant-runs/run-63cc68254c32-1782395486633005",
+  "backend_version": "verification-tool/1",
+  "blocked_cases": 0,
+  "cases_by_class": {
+    "Internal/external calls": 4
+  },
+  "cases_by_invariant": {
+    "INV-CALL-001": 4
+  },
+  "counterexamples": [],
+  "failed_cases": 0,
+  "inconclusive_cases": 0,
+  "interrupted": false,
+  "passed_cases": 4,
+  "registry_hash": "63cc68254c3204bf7b955265cadf2ce1da3bd9fa3153412eff83308916dea9fb",
+  "run_id": "run-63cc68254c32-1782395486633005",
+  "selected_ids": [
+    "INV-CALL-001"
+  ],
+  "solidity_version": "0.8.36",
+  "statuses_by_invariant": {
+    "INV-CALL-001": "symbolic_proved"
+  },
+  "total_cases": 4
+}

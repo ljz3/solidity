@@ -1,0 +1,11 @@
+{
+  "backend_version": "verification-tool/1",
+  "edge_coverage": 0,
+  "fuzzer": "invariant_abi_fuzzer",
+  "id": "INV-ABI-001",
+  "oracle_coverage": {},
+  "phase_coverage": {},
+  "registry_hash": "63cc68254c3204bf7b955265cadf2ce1da3bd9fa3153412eff83308916dea9fb",
+  "run_id": "run-63cc68254c32-1782395394937955",
+  "solidity_version": "0.8.36"
+}

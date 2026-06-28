@@ -1,0 +1,18 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "Case.sol": {
+      "content": "// SPDX-License-Identifier: GPL-3.0\npragma solidity >=0.8.0;\n\ncontract D {}\n\ncontract C {\n    function eq(D a, D b) public pure returns (bool) {\n        return a == b;\n    }\n\n    function ne(D a, D b) public pure returns (bool) {\n        return a != b;\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode.object"
+        ]
+      }
+    }
+  }
+}

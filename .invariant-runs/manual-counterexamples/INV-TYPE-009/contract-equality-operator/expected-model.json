@@ -1,0 +1,8 @@
+{
+  "invariant_id": "INV-TYPE-009",
+  "backend": "standard-json",
+  "expected_compilation_success": false,
+  "expected_error": "Contract types support no operators; direct equality or inequality over values of contract type D should be rejected.",
+  "expected_contracts_emitted": [],
+  "spec_basis": "verification/types-and-values.md:75 states: Contract types support no operators."
+}

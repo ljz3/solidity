@@ -1,0 +1,20 @@
+
+01_derived_access_base_creation
+  Base: bin=239 bytes sha256=25b1440ad70474e5 runtime=213 bytes sha256=06e534c869999567 placeholder=False
+  Derived: bin=731 bytes sha256=ec950fc0ddc236f5 runtime=703 bytes sha256=83bf29292fcb7c18 placeholder=False
+    Derived.bin contains Base.bin, Base.runtime
+
+02_derived_access_base_runtime
+  Base: bin=239 bytes sha256=8eb3d971b59afb2a runtime=213 bytes sha256=c997c16b557777d5 placeholder=False
+  Derived: bin=705 bytes sha256=d86ac289b7328b2c runtime=677 bytes sha256=d5c8caa037177fc6 placeholder=False
+    Derived.bin contains Base.runtime
+
+11_derived_function_new_base
+  Base: bin=126 bytes sha256=0787a99934d6bb44 runtime=100 bytes sha256=1795291156cad688 placeholder=False
+  Derived: bin=524 bytes sha256=6ed2025348e89047 runtime=496 bytes sha256=c95d6457734a5a7d placeholder=False
+    Derived.bin contains Base.bin, Base.runtime
+
+15_internal_only_base_reference
+  Base: bin=126 bytes sha256=13a0b3ea35f3cdcc runtime=100 bytes sha256=76bc5c26cf97d014 placeholder=False
+  Derived: bin=520 bytes sha256=e81753b3ffd1e740 runtime=492 bytes sha256=385d043ef13a135a placeholder=False
+    Derived.bin contains Base.bin, Base.runtime

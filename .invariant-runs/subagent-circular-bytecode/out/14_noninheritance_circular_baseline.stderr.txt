@@ -1,0 +1,30 @@
+Warning: This is a pre-release compiler version, please do not use it in production.
+
+Warning: SPDX license identifier not provided in source file. Before publishing, consider adding a comment containing "SPDX-License-Identifier: <SPDX-License>" to each source file. Use "SPDX-License-Identifier: UNLICENSED" for non-open-source code. Please see https://spdx.org for more information.
+--> .invariant-runs/subagent-circular-bytecode/cases/14_noninheritance_circular_baseline.sol
+
+Warning: Source file does not specify required compiler version!
+--> .invariant-runs/subagent-circular-bytecode/cases/14_noninheritance_circular_baseline.sol
+
+Error: Circular reference to contract bytecode either via "new" or "type(...).creationCode" / "type(...).runtimeCode".
+ --> .invariant-runs/subagent-circular-bytecode/cases/14_noninheritance_circular_baseline.sol:3:16:
+  |
+3 |         return type(B).creationCode;
+  |                ^^^^^^^^^^^^^^^^^^^^
+Note: Referenced contract is here:
+ --> .invariant-runs/subagent-circular-bytecode/cases/14_noninheritance_circular_baseline.sol:7:1:
+  |
+7 | contract B {
+  | ^ (Relevant source part starts here and spans across multiple lines).
+
+Error: Circular reference to contract bytecode either via "new" or "type(...).creationCode" / "type(...).runtimeCode".
+ --> .invariant-runs/subagent-circular-bytecode/cases/14_noninheritance_circular_baseline.sol:9:16:
+  |
+9 |         return type(A).creationCode;
+  |                ^^^^^^^^^^^^^^^^^^^^
+Note: Referenced contract is here:
+ --> .invariant-runs/subagent-circular-bytecode/cases/14_noninheritance_circular_baseline.sol:1:1:
+  |
+1 | contract A {
+  | ^ (Relevant source part starts here and spans across multiple lines).
+

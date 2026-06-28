@@ -1,0 +1,9 @@
+{
+  "compiler": "./build-verification/solc/solc",
+  "compiler_version": "0.8.36-develop.2026.6.25+commit.1aa3ec71.Darwin.appleclang",
+  "command_mode": "combined-json",
+  "outputs": ["abi", "bin-runtime"],
+  "optimizer": false,
+  "viaIR": false,
+  "evmVersion": "osaka"
+}

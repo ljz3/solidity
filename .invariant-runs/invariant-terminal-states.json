@@ -1,0 +1,1220 @@
+{
+  "solidity_version": "0.8.36",
+  "registry_hash": "f5fc50787318162ab152f2858f2ee7135f4cbf2e854abaa3bc9b8dcefb7390cb",
+  "patched_out_true_positive": {
+    "INV-TYPE-009": {
+      "artifact_directory": ".invariant-runs/manual-counterexamples/INV-TYPE-009/contract-equality-operator",
+      "reason": "Contract equality/inequality operators compile despite the invariant saying contract types support no operators."
+    }
+  },
+  "symbolically_verified": {},
+  "blocked": {
+    "INV-ABI-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-018": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-019": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-020": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-021": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-022": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-ABI-023": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-COMP-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-018": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-019": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-020": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-021": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-022": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-023": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-024": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-025": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-026": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-027": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-028": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-029": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-030": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-031": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-032": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-033": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-034": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-035": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-036": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-037": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-038": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-039": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-040": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-041": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-042": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CONTRACT-043": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-018": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-019": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-CALL-020": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-GLOBAL-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-018": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-019": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-020": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-SRC-021": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-018": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-019": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-020": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-021": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-LAYOUT-022": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-018": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-019": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-020": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-021": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-022": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-023": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-024": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-025": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-026": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-027": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-028": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-029": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-030": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-031": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-032": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-033": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-TYPE-034": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-001": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-002": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-003": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-004": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-005": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-006": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-007": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-008": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-009": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-010": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-011": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-012": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-013": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-014": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-015": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-016": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    },
+    "INV-YUL-017": {
+      "reason": "Corrected symbolic-first run emitted only generic skeleton SMT with proof_certificate none and status symbolic_inconclusive; the follow-up executable smoke reported fuzz_no_findings, which is not a terminal symbolic proof.",
+      "symbolic_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659749212091",
+      "smoke_artifact_directory": ".invariant-runs/run-f5fc50787318-1782659763175648",
+      "audit_artifact": ".invariant-runs/symbolic-proof-audit.md"
+    }
+  },
+  "last_updated": "2026-06-28T15:17:55Z"
+}

@@ -1,0 +1,21 @@
+{
+  "backend_version": "verification-tool/1",
+  "id": "INV-GLOBAL-009",
+  "job_id": "symbolic-1",
+  "priority": 60,
+  "proof_certificate": "none",
+  "reason": "Generic symbolic skeleton was emitted and the configured in-repo solver path returned a result, but no invariant-specific proof obligation is implemented for this builder yet.",
+  "registry_hash": "f5fc50787318162ab152f2858f2ee7135f4cbf2e854abaa3bc9b8dcefb7390cb",
+  "run_id": "run-f5fc50787318-1782659749212091",
+  "solidity_version": "0.8.36",
+  "solver": {
+    "available": true,
+    "response": "sat",
+    "result": "sat"
+  },
+  "solver_result": "sat",
+  "status": "symbolic_inconclusive",
+  "symbolic_builder": "CompilerOutputObligation",
+  "symbolic_strategy": "Compiler output and frontend obligations for names, code values, interface ID, and integer bounds",
+  "timeout_seconds": 10
+}
