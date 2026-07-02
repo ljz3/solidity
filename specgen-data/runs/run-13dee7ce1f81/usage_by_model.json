@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-07-01T14:14:41.687423+00:00",
+  "models": {
+    "unknown": {
+      "cached_input_tokens": 178661888,
+      "input_tokens": 189111263,
+      "output_tokens": 1102499,
+      "reasoning_tokens": 0,
+      "session_count": 166,
+      "total_tokens": 0
+    }
+  },
+  "totals": {
+    "cached_input_tokens": 178661888,
+    "input_tokens": 189111263,
+    "output_tokens": 1102499,
+    "reasoning_tokens": 0,
+    "session_count": 166,
+    "total_tokens": 0
+  },
+  "unavailable_sessions": []
+}

@@ -1,0 +1,16 @@
+{
+  "assigned_category_id": null,
+  "duration": 307.308342,
+  "end_time": "2026-07-01T12:21:41.668863+00:00",
+  "fragment_allowlist": [
+    "CON351",
+    "CON352"
+  ],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "reviewer",
+  "start_time": "2026-07-01T12:16:34.360521+00:00",
+  "status": "completed",
+  "transcript_label": "89-reviewer-CON-I034"
+}

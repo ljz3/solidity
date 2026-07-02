@@ -1,0 +1,23 @@
+{
+  "assigned_category_id": null,
+  "duration": 2333.563809,
+  "end_time": "2026-07-01T12:55:27.881800+00:00",
+  "fragment_allowlist": [
+    "BC11",
+    "BC12",
+    "BC136",
+    "BC137",
+    "BC138",
+    "BC5",
+    "BC6",
+    "BC7",
+    "BC8"
+  ],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "reviewer",
+  "start_time": "2026-07-01T12:16:34.317991+00:00",
+  "status": "completed",
+  "transcript_label": "52-reviewer-BC-I003"
+}

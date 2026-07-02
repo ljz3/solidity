@@ -1,0 +1,13 @@
+{
+  "assigned_category_id": "CON",
+  "duration": 3428.022501,
+  "end_time": "2026-07-01T01:22:40.026364+00:00",
+  "fragment_allowlist": [],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "generator",
+  "start_time": "2026-07-01T00:25:32.003863+00:00",
+  "status": "completed",
+  "transcript_label": "03-generator-CON"
+}

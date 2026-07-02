@@ -1,0 +1,13 @@
+[run]
+branch = True
+source =
+    specgen
+omit =
+    specgen/__main__.py
+
+[report]
+fail_under = 100
+show_missing = True
+exclude_lines =
+    pragma: no cover
+    raise SystemExit

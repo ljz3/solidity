@@ -1,0 +1,9 @@
+2026-07-01T13:34:20.801014Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:20.953400Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:32.400221Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: e4d20870-517a-44c3-a8ba-2de684f02659
+2026-07-01T13:34:37.694230Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HttpRequest(HttpRequest("http/request failed: error sending request for url (https://chatgpt.com/backend-api/ps/mcp)")))
+2026-07-01T13:34:39.467041Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: 58c47f6a-2645-402b-9dae-979465416abc
+2026-07-01T13:34:46.166974Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:50.996733Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: a4261766-20fb-457e-a92d-1e57310755c6
+2026-07-01T13:37:25.800505Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:40:30.799969Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit

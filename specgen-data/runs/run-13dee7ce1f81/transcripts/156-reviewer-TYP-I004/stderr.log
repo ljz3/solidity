@@ -1,0 +1,8 @@
+2026-07-01T13:34:21.157023Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:21.165741Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:33.340744Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: 2e214d24-fe8a-4b44-a0c0-9d82e358340f
+2026-07-01T13:34:39.228123Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: 590c2618-47bf-4d19-a92f-89974445f7c8
+2026-07-01T13:34:41.891216Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: efe94c9e-4f70-46aa-9338-0a96e0732d78
+2026-07-01T13:34:51.641677Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: 113a53b7-01d9-4f9e-81c1-23997af8ccee
+2026-07-01T13:34:53.895396Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: df07d104-a4c0-4e24-aa13-76d5767332bb
+2026-07-01T13:35:04.395490Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit

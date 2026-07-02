@@ -1,0 +1,7 @@
+2026-07-01T13:34:20.794023Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:20.954399Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:34:33.016335Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: 49b146de-c88a-4398-b00b-9064981d9ce8
+2026-07-01T13:34:40.600209Z ERROR codex_models_manager::manager: failed to refresh available models: exceeded retry limit, last status: 429 Too Many Requests, request id: 414d2ffe-2fdb-4a57-9249-e991a07aa0a2
+2026-07-01T13:37:25.796069Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit
+2026-07-01T13:39:41.501227Z ERROR codex_api::endpoint::responses_websocket: failed to connect to websocket: HTTP error: 502 Bad Gateway, url: wss://chatgpt.com/backend-api/codex/responses
+2026-07-01T13:39:47.566021Z ERROR codex_models_manager::manager: failed to refresh available models: timeout waiting for child process to exit

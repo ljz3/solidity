@@ -1,0 +1,994 @@
+{
+  "artifacts": {
+    "generator_batch/ABI": {
+      "artifact_id": "ABI",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:9a5d4960c80b6c7f9cc740862b0d2f253f08f47617f07339f93f6aed0affe4a8",
+      "path": "artifacts/generator_batch/ABI.md"
+    },
+    "generator_batch/BC": {
+      "artifact_id": "BC",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:f7af7ef130422a540f1b08f24f552f4ce4bd4a707450e307d3e1182212f54b5f",
+      "path": "artifacts/generator_batch/BC.md"
+    },
+    "generator_batch/CON": {
+      "artifact_id": "CON",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:33e9fab7719e354bf93f1d287b2c87014883f99afca9ecf072527730f138d145",
+      "path": "artifacts/generator_batch/CON.md"
+    },
+    "generator_batch/GEN": {
+      "artifact_id": "GEN",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:21a9b091030e0571f76f77248dc5b78747435bd85dccf4980f67c59e7025c669",
+      "path": "artifacts/generator_batch/GEN.md"
+    },
+    "generator_batch/INT": {
+      "artifact_id": "INT",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:bc11d5754790b179c5579de6ba75cf1e9d6ad9e655bcc679d2646e00d8f2714f",
+      "path": "artifacts/generator_batch/INT.md"
+    },
+    "generator_batch/LNG": {
+      "artifact_id": "LNG",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:fc600ddd5f5c8c0969777ea8038ee1bf19844ab317da2a94b6c2f027529d5801",
+      "path": "artifacts/generator_batch/LNG.md"
+    },
+    "generator_batch/SEC": {
+      "artifact_id": "SEC",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:b804178ab6407999441bc3635f2b2df6985682ed1f381855781ca35217c3ddb5",
+      "path": "artifacts/generator_batch/SEC.md"
+    },
+    "generator_batch/TYP": {
+      "artifact_id": "TYP",
+      "artifact_kind": "generator_batch",
+      "content_hash": "sha256:92f11cd776b34604969d23deb0be16bd5ee10a7c32a6d7e9931adf2618005579",
+      "path": "artifacts/generator_batch/TYP.md"
+    },
+    "holistic/final": {
+      "artifact_id": "final",
+      "artifact_kind": "holistic",
+      "content_hash": "sha256:6fcdc5cfd6270baa0dcc00d013cb6a7bbe9fdae4921f61c13897b691691fc675",
+      "path": "artifacts/holistic/final.md"
+    },
+    "review/ABI_INVARIANT_001": {
+      "artifact_id": "ABI_INVARIANT_001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:d650e34b386f04f791ee06dee1981cfa0facc90cb6d859a5feb98cd55947322c",
+      "path": "artifacts/review/ABI_INVARIANT_001.md"
+    },
+    "review/ABI_INVARIANT_002": {
+      "artifact_id": "ABI_INVARIANT_002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:509ddeaa1e51ffe02e5a3b6004103fd45fbab669e0f51b1594f314ce1a42d5fc",
+      "path": "artifacts/review/ABI_INVARIANT_002.md"
+    },
+    "review/ABI_INVARIANT_003": {
+      "artifact_id": "ABI_INVARIANT_003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:ecc08ee276a4f3ae984ab451f89b8d5ee79286f9d6f09521d6b9baf1d2b2c748",
+      "path": "artifacts/review/ABI_INVARIANT_003.md"
+    },
+    "review/ABI_INVARIANT_004": {
+      "artifact_id": "ABI_INVARIANT_004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:9a5dbef77bab984c05b80775ff2e900da99ec19332bb168439a7b13d3b0da7f1",
+      "path": "artifacts/review/ABI_INVARIANT_004.md"
+    },
+    "review/ABI_INVARIANT_005": {
+      "artifact_id": "ABI_INVARIANT_005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:fc72fe2575d7652addd322dbfc771aab1c5429e92da8feb110643c72c9df9578",
+      "path": "artifacts/review/ABI_INVARIANT_005.md"
+    },
+    "review/ABI_INVARIANT_006": {
+      "artifact_id": "ABI_INVARIANT_006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5035b4a09714104e7689b740cc6a4130df7640b76494a3088bffd1a5c7d63852",
+      "path": "artifacts/review/ABI_INVARIANT_006.md"
+    },
+    "review/ABI_INVARIANT_007": {
+      "artifact_id": "ABI_INVARIANT_007",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4b09ad48e172a5e54b25bfc2d823d6b5d16707e6f2607ef12d25f0229cc07f37",
+      "path": "artifacts/review/ABI_INVARIANT_007.md"
+    },
+    "review/ABI_INVARIANT_008": {
+      "artifact_id": "ABI_INVARIANT_008",
+      "artifact_kind": "review",
+      "content_hash": "sha256:616478ce141ee08122d473ed7e5d9371506439e8f78dabf06aa0049e64d17021",
+      "path": "artifacts/review/ABI_INVARIANT_008.md"
+    },
+    "review/ABI_INVARIANT_009": {
+      "artifact_id": "ABI_INVARIANT_009",
+      "artifact_kind": "review",
+      "content_hash": "sha256:8353b049d7341950b45510be58812f45c7cc24ef4dcb1dcc5cd54231216b4076",
+      "path": "artifacts/review/ABI_INVARIANT_009.md"
+    },
+    "review/ABI_INVARIANT_010": {
+      "artifact_id": "ABI_INVARIANT_010",
+      "artifact_kind": "review",
+      "content_hash": "sha256:571a0a26c6243238a3ff6f29968139543aa67cdc8a3add8e42b51fb96112895f",
+      "path": "artifacts/review/ABI_INVARIANT_010.md"
+    },
+    "review/ABI_INVARIANT_011": {
+      "artifact_id": "ABI_INVARIANT_011",
+      "artifact_kind": "review",
+      "content_hash": "sha256:b1aa6f16d6bb8f845daa4fe67f7afbaacef831483ae5e82f9ef0af9a762984f3",
+      "path": "artifacts/review/ABI_INVARIANT_011.md"
+    },
+    "review/ABI_INVARIANT_012": {
+      "artifact_id": "ABI_INVARIANT_012",
+      "artifact_kind": "review",
+      "content_hash": "sha256:df467b7105169c9b8cd3cdcf117883b083d1031d6ca4540de79d2d8b170b987b",
+      "path": "artifacts/review/ABI_INVARIANT_012.md"
+    },
+    "review/ABI_INVARIANT_013": {
+      "artifact_id": "ABI_INVARIANT_013",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e1318ade5aa45bc127ef9df907cb3e653fb1a6591c648f581c689d8bb1332536",
+      "path": "artifacts/review/ABI_INVARIANT_013.md"
+    },
+    "review/ABI_INVARIANT_014": {
+      "artifact_id": "ABI_INVARIANT_014",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e0e48c8b2c1535f4ee72db54fecf4171b1989fb5266b0813c7e1734740998f85",
+      "path": "artifacts/review/ABI_INVARIANT_014.md"
+    },
+    "review/ABI_INVARIANT_015": {
+      "artifact_id": "ABI_INVARIANT_015",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a891181e46dc369b737063b6d74e4795c09e52ed37eb03662886bc85606ce8df",
+      "path": "artifacts/review/ABI_INVARIANT_015.md"
+    },
+    "review/ABI_INVARIANT_016": {
+      "artifact_id": "ABI_INVARIANT_016",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f8fc6fe356eb0f2963a336361cd771db08a8b68c224f26ec3f22eb0f16b0204d",
+      "path": "artifacts/review/ABI_INVARIANT_016.md"
+    },
+    "review/ABI_INVARIANT_017": {
+      "artifact_id": "ABI_INVARIANT_017",
+      "artifact_kind": "review",
+      "content_hash": "sha256:9c6b050e1dde92edd6bfdd1ea204ec90d55d70cb7bff866319409c0c87d3785e",
+      "path": "artifacts/review/ABI_INVARIANT_017.md"
+    },
+    "review/ABI_INVARIANT_018": {
+      "artifact_id": "ABI_INVARIANT_018",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a5f30e243c33ebe03b702a68cd9270b94c8bf2b88dbe8248b525218d169386ac",
+      "path": "artifacts/review/ABI_INVARIANT_018.md"
+    },
+    "review/ABI_INVARIANT_019": {
+      "artifact_id": "ABI_INVARIANT_019",
+      "artifact_kind": "review",
+      "content_hash": "sha256:c5461b9a501f0f50be33773a08008c9f0709b10f0e9c48114c44f1b8f465b1e8",
+      "path": "artifacts/review/ABI_INVARIANT_019.md"
+    },
+    "review/ABI_INVARIANT_020": {
+      "artifact_id": "ABI_INVARIANT_020",
+      "artifact_kind": "review",
+      "content_hash": "sha256:ced72acd28690b83aefb8b16da540f6b249adfed450e1b1ec1342a8896c0300c",
+      "path": "artifacts/review/ABI_INVARIANT_020.md"
+    },
+    "review/ABI_INVARIANT_021": {
+      "artifact_id": "ABI_INVARIANT_021",
+      "artifact_kind": "review",
+      "content_hash": "sha256:38eba64fb732d807d0202981b8ed59a552c048337c9553949fc9a39010339744",
+      "path": "artifacts/review/ABI_INVARIANT_021.md"
+    },
+    "review/ABI_INVARIANT_022": {
+      "artifact_id": "ABI_INVARIANT_022",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4a5c7c40b0db33e2e9eabfba088e2d9005000df1237c5c1a1597b30c3c651309",
+      "path": "artifacts/review/ABI_INVARIANT_022.md"
+    },
+    "review/ABI_INVARIANT_023": {
+      "artifact_id": "ABI_INVARIANT_023",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a9e8eff0d0478926923fe3268c4bfa8b57cedf2812eb199e590da45281c3feb2",
+      "path": "artifacts/review/ABI_INVARIANT_023.md"
+    },
+    "review/ABI_INVARIANT_024": {
+      "artifact_id": "ABI_INVARIANT_024",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f0dd46b3ffe148ec4b79e9b9a85be40578d385fd95a543cca8b70af14c1bd86e",
+      "path": "artifacts/review/ABI_INVARIANT_024.md"
+    },
+    "review/ABI_INVARIANT_025": {
+      "artifact_id": "ABI_INVARIANT_025",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f289d49c178e228ec6e59505ebc75acb86981ba8fcaf77df1919d1b2033a41f8",
+      "path": "artifacts/review/ABI_INVARIANT_025.md"
+    },
+    "review/ABI_INVARIANT_026": {
+      "artifact_id": "ABI_INVARIANT_026",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4744c5efb0d9ca06c52c6e40eeec8959e1ff37d7fab53d3aeabe2ccd82597a35",
+      "path": "artifacts/review/ABI_INVARIANT_026.md"
+    },
+    "review/ABI_INVARIANT_027": {
+      "artifact_id": "ABI_INVARIANT_027",
+      "artifact_kind": "review",
+      "content_hash": "sha256:c3133b4f3e80e7754cc020b74c91d8bd60a550790a56ae1af5b8ff224ac7ea76",
+      "path": "artifacts/review/ABI_INVARIANT_027.md"
+    },
+    "review/ABI_INVARIANT_028": {
+      "artifact_id": "ABI_INVARIANT_028",
+      "artifact_kind": "review",
+      "content_hash": "sha256:3ecac5104ce74198e20e51012e2d4f0f5293ebfb8f1593f233999b7fa36c8dc1",
+      "path": "artifacts/review/ABI_INVARIANT_028.md"
+    },
+    "review/ABI_INVARIANT_029": {
+      "artifact_id": "ABI_INVARIANT_029",
+      "artifact_kind": "review",
+      "content_hash": "sha256:cfb01b410891b0753b009ef76f29fc30a4d593adc24181096385ec1dd88050e2",
+      "path": "artifacts/review/ABI_INVARIANT_029.md"
+    },
+    "review/ABI_INVARIANT_030": {
+      "artifact_id": "ABI_INVARIANT_030",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e5626551367431ca9d822aa87ae4ea42b283888a09c5fbe849190b89cf7cddd4",
+      "path": "artifacts/review/ABI_INVARIANT_030.md"
+    },
+    "review/ABI_INVARIANT_031": {
+      "artifact_id": "ABI_INVARIANT_031",
+      "artifact_kind": "review",
+      "content_hash": "sha256:6d7e639ecdcef4ff6eb6d4846b22eba429d156df359a309f1e46337cd273a1dc",
+      "path": "artifacts/review/ABI_INVARIANT_031.md"
+    },
+    "review/ABI_INVARIANT_032": {
+      "artifact_id": "ABI_INVARIANT_032",
+      "artifact_kind": "review",
+      "content_hash": "sha256:ff97f84566d8b8118b45eed7e7a40e7696ba8eed7359949c417d0919d4398472",
+      "path": "artifacts/review/ABI_INVARIANT_032.md"
+    },
+    "review/ABI_INVARIANT_033": {
+      "artifact_id": "ABI_INVARIANT_033",
+      "artifact_kind": "review",
+      "content_hash": "sha256:7545c420d2d1339f664542bb1e5c922ebf29d6fb0018e8bc59ce1edea1f72fb5",
+      "path": "artifacts/review/ABI_INVARIANT_033.md"
+    },
+    "review/ABI_INVARIANT_034": {
+      "artifact_id": "ABI_INVARIANT_034",
+      "artifact_kind": "review",
+      "content_hash": "sha256:0bdd1cbb7a85718c9c0670db52147dd095d258129f2f9d1a3647ab003749c346",
+      "path": "artifacts/review/ABI_INVARIANT_034.md"
+    },
+    "review/ABI_INVARIANT_035": {
+      "artifact_id": "ABI_INVARIANT_035",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f1ac8c935d7a4a7745b8e86bbdd82270c54a77a47621bef3bc75e56596a113e4",
+      "path": "artifacts/review/ABI_INVARIANT_035.md"
+    },
+    "review/ABI_INVARIANT_036": {
+      "artifact_id": "ABI_INVARIANT_036",
+      "artifact_kind": "review",
+      "content_hash": "sha256:71159ca233000709c5fa368d98c9d68ffdf110a6d976a1d64a0fd6f3c7c20ba7",
+      "path": "artifacts/review/ABI_INVARIANT_036.md"
+    },
+    "review/ABI_INVARIANT_037": {
+      "artifact_id": "ABI_INVARIANT_037",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5c864f7190aaf8ae1ec537afc440dddc15849856582f8972cbac7a7352a463af",
+      "path": "artifacts/review/ABI_INVARIANT_037.md"
+    },
+    "review/ABI_INVARIANT_038": {
+      "artifact_id": "ABI_INVARIANT_038",
+      "artifact_kind": "review",
+      "content_hash": "sha256:57e9dd453adc4da88a5716d7aebac54b1dd627c70c93ac271d3176333ebe1dc6",
+      "path": "artifacts/review/ABI_INVARIANT_038.md"
+    },
+    "review/ABI_INVARIANT_039": {
+      "artifact_id": "ABI_INVARIANT_039",
+      "artifact_kind": "review",
+      "content_hash": "sha256:b687497a6ed376333cbd8b78b0ec8409b152caf42a387d1776c43dc925e2dfed",
+      "path": "artifacts/review/ABI_INVARIANT_039.md"
+    },
+    "review/ABI_INVARIANT_040": {
+      "artifact_id": "ABI_INVARIANT_040",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e2b83accac5fc77f8ee738f3893acb06414a947f8ace1a6de359bf3a146efaee",
+      "path": "artifacts/review/ABI_INVARIANT_040.md"
+    },
+    "review/ABI_INVARIANT_041": {
+      "artifact_id": "ABI_INVARIANT_041",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e3883ec4d8faed2a30fd712f5f2edf1859c641da8fe046633e755b72d67f3f7b",
+      "path": "artifacts/review/ABI_INVARIANT_041.md"
+    },
+    "review/BC-I001": {
+      "artifact_id": "BC-I001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:d00669ce20973251b94a29c49d4a650f707e03380bd2375300e30bd280f2e1b5",
+      "path": "artifacts/review/BC-I001.md"
+    },
+    "review/BC-I002": {
+      "artifact_id": "BC-I002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:cff2f3e20204eb6fdb4a760a8f1ec0dbb0b423bb10d21347d3e2092e00486ea8",
+      "path": "artifacts/review/BC-I002.md"
+    },
+    "review/BC-I003": {
+      "artifact_id": "BC-I003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:62466bd44353344fb91e3bedff4446cf39c9eb5df83efa969663a9a002164929",
+      "path": "artifacts/review/BC-I003.md"
+    },
+    "review/BC-I004": {
+      "artifact_id": "BC-I004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:af8576efb2c95f2a4c687e75e9e3793d3d457446aae9e523d22dd18fe9c161cd",
+      "path": "artifacts/review/BC-I004.md"
+    },
+    "review/BC-I005": {
+      "artifact_id": "BC-I005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4a3a51992b3493d876d5367b31ce772d89565e6b601d03df160aabc11b2d3d49",
+      "path": "artifacts/review/BC-I005.md"
+    },
+    "review/BC-I006": {
+      "artifact_id": "BC-I006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:52be4226f2758d1f4721bacfed363097c185c79d1e5be6d28abc3bed6858da51",
+      "path": "artifacts/review/BC-I006.md"
+    },
+    "review/CON-I001": {
+      "artifact_id": "CON-I001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:303afe7ce6036d0548f80be6b56c22a4e16a485f18834c8645e037205ca581f8",
+      "path": "artifacts/review/CON-I001.md"
+    },
+    "review/CON-I002": {
+      "artifact_id": "CON-I002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:58ad0fabfdd4665906ca5d0daf74b8d4ad54335b00a3566a6944595a91cacb99",
+      "path": "artifacts/review/CON-I002.md"
+    },
+    "review/CON-I003": {
+      "artifact_id": "CON-I003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:b64c6c713d373e08e7d3a3a80cd8fe91d7a8aa78df1db7e0846919151d17365f",
+      "path": "artifacts/review/CON-I003.md"
+    },
+    "review/CON-I004": {
+      "artifact_id": "CON-I004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:1737a68b673691d48d456d8c05aee98b260f6edcbd463e3a14b6562615791acc",
+      "path": "artifacts/review/CON-I004.md"
+    },
+    "review/CON-I005": {
+      "artifact_id": "CON-I005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f830e178afc8d07fed4b476529537f824900814550b51c81b78a0356f709a2e3",
+      "path": "artifacts/review/CON-I005.md"
+    },
+    "review/CON-I006": {
+      "artifact_id": "CON-I006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5c52cf7efbbff96a4c95930f6cb497976d82af63a01ede951614868dcde6ac3c",
+      "path": "artifacts/review/CON-I006.md"
+    },
+    "review/CON-I007": {
+      "artifact_id": "CON-I007",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a20922192f39d3333bf8758a00a7a281037b53bea72dcbde0bd9dd6a6d0ba063",
+      "path": "artifacts/review/CON-I007.md"
+    },
+    "review/CON-I008": {
+      "artifact_id": "CON-I008",
+      "artifact_kind": "review",
+      "content_hash": "sha256:08b715523c94cc7db78006b210f91923e0e93ed8754721e6aebdb1306d405095",
+      "path": "artifacts/review/CON-I008.md"
+    },
+    "review/CON-I009": {
+      "artifact_id": "CON-I009",
+      "artifact_kind": "review",
+      "content_hash": "sha256:84530f4e8f94324d4fd20d9ce19dd2b876bdea5fad1764a13caa5f5fcf93d266",
+      "path": "artifacts/review/CON-I009.md"
+    },
+    "review/CON-I010": {
+      "artifact_id": "CON-I010",
+      "artifact_kind": "review",
+      "content_hash": "sha256:6af9affb1c5f1c3b5378c8f0ec2a0c441a8b39e062c0b46a875e652f288e2604",
+      "path": "artifacts/review/CON-I010.md"
+    },
+    "review/CON-I011": {
+      "artifact_id": "CON-I011",
+      "artifact_kind": "review",
+      "content_hash": "sha256:8efea9f72871cc08aa9ee7639b1be60f0ba4d6b3d56ada0c7333fc0ede6cb256",
+      "path": "artifacts/review/CON-I011.md"
+    },
+    "review/CON-I012": {
+      "artifact_id": "CON-I012",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4a5cd1cbcc4390bd4a4a3d963a6cdb51336f1ad9b39d79aa6c0d16ee6c81ef90",
+      "path": "artifacts/review/CON-I012.md"
+    },
+    "review/CON-I013": {
+      "artifact_id": "CON-I013",
+      "artifact_kind": "review",
+      "content_hash": "sha256:01a6dd352e535c21da08b4df7cb6a168c57a6f422ab8b556b9bda328c3d79ee6",
+      "path": "artifacts/review/CON-I013.md"
+    },
+    "review/CON-I014": {
+      "artifact_id": "CON-I014",
+      "artifact_kind": "review",
+      "content_hash": "sha256:25f42d09f61e9bbb7c4b1862a303eb3ec298376c47e2dd7a5f790d117465f26b",
+      "path": "artifacts/review/CON-I014.md"
+    },
+    "review/CON-I015": {
+      "artifact_id": "CON-I015",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5fe6ebac63894ad7553492d8121c21fca3d36669adc61172e98213439e284bb9",
+      "path": "artifacts/review/CON-I015.md"
+    },
+    "review/CON-I016": {
+      "artifact_id": "CON-I016",
+      "artifact_kind": "review",
+      "content_hash": "sha256:25688ff03ae62eacadc117fc89ee9069e8bfae84015ddf569fc26501b61fadb1",
+      "path": "artifacts/review/CON-I016.md"
+    },
+    "review/CON-I017": {
+      "artifact_id": "CON-I017",
+      "artifact_kind": "review",
+      "content_hash": "sha256:65acb448ea6d23612f76fb91b89435f07e1f23ed0663428e403094d3df25c867",
+      "path": "artifacts/review/CON-I017.md"
+    },
+    "review/CON-I018": {
+      "artifact_id": "CON-I018",
+      "artifact_kind": "review",
+      "content_hash": "sha256:b6730e7b5ce79f03ed9009d4872a108ced2d024ea6fcffe4292caef85ad8305a",
+      "path": "artifacts/review/CON-I018.md"
+    },
+    "review/CON-I019": {
+      "artifact_id": "CON-I019",
+      "artifact_kind": "review",
+      "content_hash": "sha256:c33a0ee42916ce8d5f3b146256f98babe66ce96441a7c74a5134008db6b5208d",
+      "path": "artifacts/review/CON-I019.md"
+    },
+    "review/CON-I020": {
+      "artifact_id": "CON-I020",
+      "artifact_kind": "review",
+      "content_hash": "sha256:cb04102b342bca7a50ce0d1eeae550f1760ff9dc482ca6b54896d00cdee08509",
+      "path": "artifacts/review/CON-I020.md"
+    },
+    "review/CON-I021": {
+      "artifact_id": "CON-I021",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5e5e0ac07e8b7044ef60fc23edb9fec6471ec7991d823808206bc42c90f3accd",
+      "path": "artifacts/review/CON-I021.md"
+    },
+    "review/CON-I022": {
+      "artifact_id": "CON-I022",
+      "artifact_kind": "review",
+      "content_hash": "sha256:003610d314c0aa54c3180c81b5b8599a056d6709c8f9eb04e300235de709e251",
+      "path": "artifacts/review/CON-I022.md"
+    },
+    "review/CON-I023": {
+      "artifact_id": "CON-I023",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e1a7f29f0ab45c809ccdea8c46c57d8e4fbf466d7a1742b6a5f1fc4ee357073f",
+      "path": "artifacts/review/CON-I023.md"
+    },
+    "review/CON-I024": {
+      "artifact_id": "CON-I024",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e1ef6c192be58e1e4c5de5895315b992611e215065ab9b3035f319944bd7d8d1",
+      "path": "artifacts/review/CON-I024.md"
+    },
+    "review/CON-I025": {
+      "artifact_id": "CON-I025",
+      "artifact_kind": "review",
+      "content_hash": "sha256:256dddd6fefed292007b237050ede87d02a94bb945215a2ecb8e6b3ab478cfa0",
+      "path": "artifacts/review/CON-I025.md"
+    },
+    "review/CON-I026": {
+      "artifact_id": "CON-I026",
+      "artifact_kind": "review",
+      "content_hash": "sha256:564b8abad784d6234938b93df13abf5d40da3edbacd9ca08bcbdfac5977c29a2",
+      "path": "artifacts/review/CON-I026.md"
+    },
+    "review/CON-I027": {
+      "artifact_id": "CON-I027",
+      "artifact_kind": "review",
+      "content_hash": "sha256:953b651fa0eb483b656e3ed98a04e63ca86d7afe062e84841c8404b476ca53d6",
+      "path": "artifacts/review/CON-I027.md"
+    },
+    "review/CON-I028": {
+      "artifact_id": "CON-I028",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5f1bbd19fd36c4786804af3c1c0e0fdf7ba2d922c4f194c5dd16dde6509ab6df",
+      "path": "artifacts/review/CON-I028.md"
+    },
+    "review/CON-I029": {
+      "artifact_id": "CON-I029",
+      "artifact_kind": "review",
+      "content_hash": "sha256:eb40a3b609254fdbaa91cdd146f780cacff6ee5fe68ba6f52991af866807521c",
+      "path": "artifacts/review/CON-I029.md"
+    },
+    "review/CON-I030": {
+      "artifact_id": "CON-I030",
+      "artifact_kind": "review",
+      "content_hash": "sha256:8a46d4cf3016c9a351d9bac30c517559dcf5db9564addf3200ab851f12c72a39",
+      "path": "artifacts/review/CON-I030.md"
+    },
+    "review/CON-I031": {
+      "artifact_id": "CON-I031",
+      "artifact_kind": "review",
+      "content_hash": "sha256:49dab06a798b4a44c39f769c52dd7e2c5bc941eb9c2cbc392225d12edf3f854a",
+      "path": "artifacts/review/CON-I031.md"
+    },
+    "review/CON-I032": {
+      "artifact_id": "CON-I032",
+      "artifact_kind": "review",
+      "content_hash": "sha256:14a49912033f6641c90ff4b0b8b2dadca7f7cc0adaa5181f017da62ffcaa9fc9",
+      "path": "artifacts/review/CON-I032.md"
+    },
+    "review/CON-I033": {
+      "artifact_id": "CON-I033",
+      "artifact_kind": "review",
+      "content_hash": "sha256:066631508085bb10ccb9d525bac09ba5b53c1869c2519bae971c8866424b3a41",
+      "path": "artifacts/review/CON-I033.md"
+    },
+    "review/CON-I034": {
+      "artifact_id": "CON-I034",
+      "artifact_kind": "review",
+      "content_hash": "sha256:2a44f17929df477db4ebe5cfb2a8e3be0a9631fe2d3bee51226dd11ab310b053",
+      "path": "artifacts/review/CON-I034.md"
+    },
+    "review/GEN-I1": {
+      "artifact_id": "GEN-I1",
+      "artifact_kind": "review",
+      "content_hash": "sha256:c359e53f936d3823b8c6ac59723979d3011b7373f669446d98fde11618f62242",
+      "path": "artifacts/review/GEN-I1.md"
+    },
+    "review/INT-I001": {
+      "artifact_id": "INT-I001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:74aebd968a682ffd58a300f8bccb70fa0ee33507638f225c919bd24e31afc8e9",
+      "path": "artifacts/review/INT-I001.md"
+    },
+    "review/INT-I002": {
+      "artifact_id": "INT-I002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5782083d3a19156c8066d27c670542bd5667f3bcd97e3b7fa2915265cd6a07a5",
+      "path": "artifacts/review/INT-I002.md"
+    },
+    "review/INT-I003": {
+      "artifact_id": "INT-I003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:353907c6e334195cc83b5dccb46d119be0f0e7a44e2a1349dccd1554c23ddefa",
+      "path": "artifacts/review/INT-I003.md"
+    },
+    "review/INT-I004": {
+      "artifact_id": "INT-I004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:605ccc37589b8abb992885ba195164a6e33d39d798b3947249fede04988fa933",
+      "path": "artifacts/review/INT-I004.md"
+    },
+    "review/INT-I005": {
+      "artifact_id": "INT-I005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:dd92a7756b8ad079a47bfc37d8615076b5249ba3e27141a81257e2afc360a04c",
+      "path": "artifacts/review/INT-I005.md"
+    },
+    "review/INT-I006": {
+      "artifact_id": "INT-I006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:2ed6b2243b06a2b658139e7d76756c8b43ae7b21775d9052c1c1f15d8317ec4d",
+      "path": "artifacts/review/INT-I006.md"
+    },
+    "review/INT-I007": {
+      "artifact_id": "INT-I007",
+      "artifact_kind": "review",
+      "content_hash": "sha256:26cd95bad688fc7d2303d6137c4e7618e47a472d07698ac4380de80b52fa7ae5",
+      "path": "artifacts/review/INT-I007.md"
+    },
+    "review/INT-I008": {
+      "artifact_id": "INT-I008",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4308dc371641afbf014f8eea2ca307b59c3bf2c104094309fdcc205b321305f4",
+      "path": "artifacts/review/INT-I008.md"
+    },
+    "review/INT-I009": {
+      "artifact_id": "INT-I009",
+      "artifact_kind": "review",
+      "content_hash": "sha256:51198d8fb5e1237462bdd5de952246929be28eaafcdfc075ccdeb62c07dc80bd",
+      "path": "artifacts/review/INT-I009.md"
+    },
+    "review/INT-I010": {
+      "artifact_id": "INT-I010",
+      "artifact_kind": "review",
+      "content_hash": "sha256:bd4e31738199e34b468a4e9c4685261928c6c8bd5578d68b03e7a39a52f3b18a",
+      "path": "artifacts/review/INT-I010.md"
+    },
+    "review/INT-I011": {
+      "artifact_id": "INT-I011",
+      "artifact_kind": "review",
+      "content_hash": "sha256:08c3c590bcbbe48421028b0ed7d01d298f7511314a9eb53e4544aa45508c58b7",
+      "path": "artifacts/review/INT-I011.md"
+    },
+    "review/INT-I012": {
+      "artifact_id": "INT-I012",
+      "artifact_kind": "review",
+      "content_hash": "sha256:2cb07fae369add0de9081e6a6ee4b7e230f5fb29f14236eba705b8fc210cffb6",
+      "path": "artifacts/review/INT-I012.md"
+    },
+    "review/INT-I013": {
+      "artifact_id": "INT-I013",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f5590e8494d1837fe8a81098eb4272868d354ef83290a24fbf88e269619b71ba",
+      "path": "artifacts/review/INT-I013.md"
+    },
+    "review/INT-I014": {
+      "artifact_id": "INT-I014",
+      "artifact_kind": "review",
+      "content_hash": "sha256:5e6e316a6d1def1194f015a7b2e6e23516c6899cd2bc9bbfb42d504ec7032cc5",
+      "path": "artifacts/review/INT-I014.md"
+    },
+    "review/INT-I015": {
+      "artifact_id": "INT-I015",
+      "artifact_kind": "review",
+      "content_hash": "sha256:9326f38fd26ea531b6027c557b2217da1e85af077215e53e15305381186c47a6",
+      "path": "artifacts/review/INT-I015.md"
+    },
+    "review/INT-I016": {
+      "artifact_id": "INT-I016",
+      "artifact_kind": "review",
+      "content_hash": "sha256:98e432d43870c24c41f76694d94f40ce9f3a463a51d56afe292fe7560f4aaeb0",
+      "path": "artifacts/review/INT-I016.md"
+    },
+    "review/LNG-I001": {
+      "artifact_id": "LNG-I001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:bfdba552bbc3c33b7fd1112b9e175e3625abde1ef1d93f2b33a000fd0ad4710f",
+      "path": "artifacts/review/LNG-I001.md"
+    },
+    "review/LNG-I002": {
+      "artifact_id": "LNG-I002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:845827d9ca85532ea4dc27f11df6f95b86423e8da0a63bb6397511aa0b1ed5d4",
+      "path": "artifacts/review/LNG-I002.md"
+    },
+    "review/LNG-I003": {
+      "artifact_id": "LNG-I003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:8acb470dea926398062b5f7ab059c96fe006c3a7ea74200bca170a97b6621d32",
+      "path": "artifacts/review/LNG-I003.md"
+    },
+    "review/LNG-I004": {
+      "artifact_id": "LNG-I004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:aa7785dee739e734618319cf2c7a2ea1d586ce1f1c9e99fe164987fbd322c4c7",
+      "path": "artifacts/review/LNG-I004.md"
+    },
+    "review/LNG-I005": {
+      "artifact_id": "LNG-I005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:62ed369cb46945c52f85f49a80446ea6f43bab858412d38dbbcd7a79724c795a",
+      "path": "artifacts/review/LNG-I005.md"
+    },
+    "review/LNG-I006": {
+      "artifact_id": "LNG-I006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:2c3417e7b5d63b736ba1e24d5b1fe512a8785a32afa810b3b026736082afc547",
+      "path": "artifacts/review/LNG-I006.md"
+    },
+    "review/LNG-I007": {
+      "artifact_id": "LNG-I007",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a1353c8526df55be4fa8cd22b6394cb369373db4ed7f6b0f9cff026063bb628d",
+      "path": "artifacts/review/LNG-I007.md"
+    },
+    "review/LNG-I008": {
+      "artifact_id": "LNG-I008",
+      "artifact_kind": "review",
+      "content_hash": "sha256:af4dffb15f752bc46d122118e430a2b900041d14b600599696e8a4839d4d9776",
+      "path": "artifacts/review/LNG-I008.md"
+    },
+    "review/LNG-I009": {
+      "artifact_id": "LNG-I009",
+      "artifact_kind": "review",
+      "content_hash": "sha256:2bfc02606ee6c2ca75191ce20ea8413b1317eb04910552059a995466c4e30f02",
+      "path": "artifacts/review/LNG-I009.md"
+    },
+    "review/LNG-I010": {
+      "artifact_id": "LNG-I010",
+      "artifact_kind": "review",
+      "content_hash": "sha256:3e6f728a5ecbfa9aa16a9df799b86c00103a0c8040e7e6368b651613c74c206b",
+      "path": "artifacts/review/LNG-I010.md"
+    },
+    "review/LNG-I011": {
+      "artifact_id": "LNG-I011",
+      "artifact_kind": "review",
+      "content_hash": "sha256:eb98ff9d60120aeadf65d8fd95c5c9025ac98a373325c123d1e059407adf7f0a",
+      "path": "artifacts/review/LNG-I011.md"
+    },
+    "review/LNG-I012": {
+      "artifact_id": "LNG-I012",
+      "artifact_kind": "review",
+      "content_hash": "sha256:505061e08b614ebbff9eae1ff53df761568b5636195fd3326e62cd2ac712a1b4",
+      "path": "artifacts/review/LNG-I012.md"
+    },
+    "review/LNG-I013": {
+      "artifact_id": "LNG-I013",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e523e061404d959686809ae2972d82c379dd34f8501b7d7d8584d59e56cafafd",
+      "path": "artifacts/review/LNG-I013.md"
+    },
+    "review/LNG-I014": {
+      "artifact_id": "LNG-I014",
+      "artifact_kind": "review",
+      "content_hash": "sha256:7cf10bbc7848bbf6cea14e68b9c9f0beef37d19f57f114ab42dbb3a9bccaf7d2",
+      "path": "artifacts/review/LNG-I014.md"
+    },
+    "review/LNG-I015": {
+      "artifact_id": "LNG-I015",
+      "artifact_kind": "review",
+      "content_hash": "sha256:88b468e7b45e402ef89f3437c16e1404e754113eeb8c8f6f6bf06197ba1ef924",
+      "path": "artifacts/review/LNG-I015.md"
+    },
+    "review/LNG-I016": {
+      "artifact_id": "LNG-I016",
+      "artifact_kind": "review",
+      "content_hash": "sha256:151181818256850c5c15dc835b9d196d6bc706fadc0e30789b07d2f400d54963",
+      "path": "artifacts/review/LNG-I016.md"
+    },
+    "review/LNG-I017": {
+      "artifact_id": "LNG-I017",
+      "artifact_kind": "review",
+      "content_hash": "sha256:9e6e8556e08a6f79ae21a6c539ef3adbe262efe64a45ea9b0a182b66b7afbca9",
+      "path": "artifacts/review/LNG-I017.md"
+    },
+    "review/LNG-I018": {
+      "artifact_id": "LNG-I018",
+      "artifact_kind": "review",
+      "content_hash": "sha256:92e8b28b6de6b1bfd88f5ba27f0744fd172f6b00500b48ad2c1ff8cd640ef17c",
+      "path": "artifacts/review/LNG-I018.md"
+    },
+    "review/LNG-I019": {
+      "artifact_id": "LNG-I019",
+      "artifact_kind": "review",
+      "content_hash": "sha256:2e76347bb813e7c5f12ad67d55d31f9ed6eb62a9aec3901fa8b3784faa33c1c5",
+      "path": "artifacts/review/LNG-I019.md"
+    },
+    "review/LNG-I020": {
+      "artifact_id": "LNG-I020",
+      "artifact_kind": "review",
+      "content_hash": "sha256:1cf86d4754bb492b46f582d2c1f84875ea278c63462f3813252a3c52d7b586c7",
+      "path": "artifacts/review/LNG-I020.md"
+    },
+    "review/LNG-I021": {
+      "artifact_id": "LNG-I021",
+      "artifact_kind": "review",
+      "content_hash": "sha256:94bccc6651569af345030a97f1427606a48607bdd5220ef7050c483afb132e2c",
+      "path": "artifacts/review/LNG-I021.md"
+    },
+    "review/LNG-I022": {
+      "artifact_id": "LNG-I022",
+      "artifact_kind": "review",
+      "content_hash": "sha256:1807c4788573138af3f5742ddf41e1d37ee7956772ad1b4035f7c45ba81496a1",
+      "path": "artifacts/review/LNG-I022.md"
+    },
+    "review/LNG-I023": {
+      "artifact_id": "LNG-I023",
+      "artifact_kind": "review",
+      "content_hash": "sha256:18c224fabec08c9b48c31e0c641897737a1a9967f410531db1c0772528d201bb",
+      "path": "artifacts/review/LNG-I023.md"
+    },
+    "review/LNG-I024": {
+      "artifact_id": "LNG-I024",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a51281850ebf4ca991da5c59f8fefe974f3876dd256ba95ea33d1c148d420fd4",
+      "path": "artifacts/review/LNG-I024.md"
+    },
+    "review/LNG-I025": {
+      "artifact_id": "LNG-I025",
+      "artifact_kind": "review",
+      "content_hash": "sha256:652532d62dbc964d8621138c12d98301c3e96dac6f85bb87aae7b24f44b05a35",
+      "path": "artifacts/review/LNG-I025.md"
+    },
+    "review/LNG-I026": {
+      "artifact_id": "LNG-I026",
+      "artifact_kind": "review",
+      "content_hash": "sha256:bb84e09d050622ee864db19440d69c25ed15c445619f42b1ab17e1b56bff300a",
+      "path": "artifacts/review/LNG-I026.md"
+    },
+    "review/SEC-I001": {
+      "artifact_id": "SEC-I001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:b2b08ad386596d8ad1e31a686abac1034951258e053c1d595fe6fa6897798442",
+      "path": "artifacts/review/SEC-I001.md"
+    },
+    "review/SEC-I002": {
+      "artifact_id": "SEC-I002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:a572848c1fa477377410c69c58e0089f728b0c60b54ee710cc02c66c4bf3e937",
+      "path": "artifacts/review/SEC-I002.md"
+    },
+    "review/SEC-I003": {
+      "artifact_id": "SEC-I003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:f85a3c8adc79df565fdf05e25edcf2a87a46ccdadc80af328445d8172bca66c5",
+      "path": "artifacts/review/SEC-I003.md"
+    },
+    "review/SEC-I004": {
+      "artifact_id": "SEC-I004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:6a1c4f8940c2a5a48ed1e8e96787c6f20ef5b0a5a3249ef62b22697ce41c583c",
+      "path": "artifacts/review/SEC-I004.md"
+    },
+    "review/SEC-I005": {
+      "artifact_id": "SEC-I005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:11e355c7bfee7e5c59dae8c0d33ce15a9a6bae5cbcc7f024dd1aef86f5ccaace",
+      "path": "artifacts/review/SEC-I005.md"
+    },
+    "review/SEC-I006": {
+      "artifact_id": "SEC-I006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:70a8b728bc38d1f58e9dbe88f034628e08aa25226ee4be3fc50a63c7cbca2be7",
+      "path": "artifacts/review/SEC-I006.md"
+    },
+    "review/SEC-I007": {
+      "artifact_id": "SEC-I007",
+      "artifact_kind": "review",
+      "content_hash": "sha256:8b9b6d0c45196a93623e2dd747d341107befbf5540b1297443e5b54b49747790",
+      "path": "artifacts/review/SEC-I007.md"
+    },
+    "review/SEC-I008": {
+      "artifact_id": "SEC-I008",
+      "artifact_kind": "review",
+      "content_hash": "sha256:1c58553a2aa3c1ee7d4c84629526c1a8b9c567dce62869d2635ed61395bde6c7",
+      "path": "artifacts/review/SEC-I008.md"
+    },
+    "review/SEC-I009": {
+      "artifact_id": "SEC-I009",
+      "artifact_kind": "review",
+      "content_hash": "sha256:222197fa4918c17518031b8ac9b5ca982b30f0251439bdcfaa33e7208f073f29",
+      "path": "artifacts/review/SEC-I009.md"
+    },
+    "review/SEC-I010": {
+      "artifact_id": "SEC-I010",
+      "artifact_kind": "review",
+      "content_hash": "sha256:3ea811a2217386d8fc22702cd4559980e3fbf6595aa9f7d3d940cb8025890a4e",
+      "path": "artifacts/review/SEC-I010.md"
+    },
+    "review/SEC-I011": {
+      "artifact_id": "SEC-I011",
+      "artifact_kind": "review",
+      "content_hash": "sha256:50c9f1a16edc86765da8f604515285a1b72c81d09da2d57fe601bf21d3eaefdf",
+      "path": "artifacts/review/SEC-I011.md"
+    },
+    "review/SEC-I012": {
+      "artifact_id": "SEC-I012",
+      "artifact_kind": "review",
+      "content_hash": "sha256:53b1283bc10601c93f15a23309fbe30a7cd914bab9dd3730b9bace4aecf98eeb",
+      "path": "artifacts/review/SEC-I012.md"
+    },
+    "review/SEC-I013": {
+      "artifact_id": "SEC-I013",
+      "artifact_kind": "review",
+      "content_hash": "sha256:53e78b684d62939f269ae38445fbe143a6c1a4e64ed2a518779595dd03b81edd",
+      "path": "artifacts/review/SEC-I013.md"
+    },
+    "review/SEC-I014": {
+      "artifact_id": "SEC-I014",
+      "artifact_kind": "review",
+      "content_hash": "sha256:94ff1b14002d2449008007cb54da6f66e325df94ccd506d993914ba7fcfeb768",
+      "path": "artifacts/review/SEC-I014.md"
+    },
+    "review/SEC-I015": {
+      "artifact_id": "SEC-I015",
+      "artifact_kind": "review",
+      "content_hash": "sha256:626c93421db53fa21ce6e05af98a290c570a0026fc29faad2a4a180bebd66a2d",
+      "path": "artifacts/review/SEC-I015.md"
+    },
+    "review/SEC-I016": {
+      "artifact_id": "SEC-I016",
+      "artifact_kind": "review",
+      "content_hash": "sha256:1fa9be864357caaecdd7a480dbc42f45a2c41d4510d43f983b1cf0873e455ef0",
+      "path": "artifacts/review/SEC-I016.md"
+    },
+    "review/SEC-I017": {
+      "artifact_id": "SEC-I017",
+      "artifact_kind": "review",
+      "content_hash": "sha256:0a70b9bc9d610c233c942b2cc32b6bd5f73b0394f765cba9c7e0ba2bedff7b23",
+      "path": "artifacts/review/SEC-I017.md"
+    },
+    "review/SEC-I018": {
+      "artifact_id": "SEC-I018",
+      "artifact_kind": "review",
+      "content_hash": "sha256:ca2b4f8083a836be1e47d086ab8d60eeabbf733df1974be2af0c499f7459e0f8",
+      "path": "artifacts/review/SEC-I018.md"
+    },
+    "review/SEC-I019": {
+      "artifact_id": "SEC-I019",
+      "artifact_kind": "review",
+      "content_hash": "sha256:99e92d771cf35a2ab310c08898ad3a93c2eb3d707151a886848d6a1cbb1cfad5",
+      "path": "artifacts/review/SEC-I019.md"
+    },
+    "review/SEC-I020": {
+      "artifact_id": "SEC-I020",
+      "artifact_kind": "review",
+      "content_hash": "sha256:58144c1f84619215cacc7d9436f308b96d81a56fcf5f6379efc638ba0b032ecb",
+      "path": "artifacts/review/SEC-I020.md"
+    },
+    "review/TYP-I001": {
+      "artifact_id": "TYP-I001",
+      "artifact_kind": "review",
+      "content_hash": "sha256:3b4ad972c3895df74b8f697e138c9cb165524358a0d7130f689d5eb2e6f9cdb1",
+      "path": "artifacts/review/TYP-I001.md"
+    },
+    "review/TYP-I002": {
+      "artifact_id": "TYP-I002",
+      "artifact_kind": "review",
+      "content_hash": "sha256:9e23456f6b0be19f6e02c639bdf5653b1199de2ae27dfa69e16257955c4cc1a0",
+      "path": "artifacts/review/TYP-I002.md"
+    },
+    "review/TYP-I003": {
+      "artifact_id": "TYP-I003",
+      "artifact_kind": "review",
+      "content_hash": "sha256:ff5f3cde01bea2e475af64f102ccf5587efb771d77c5ce931910a38d3974296e",
+      "path": "artifacts/review/TYP-I003.md"
+    },
+    "review/TYP-I004": {
+      "artifact_id": "TYP-I004",
+      "artifact_kind": "review",
+      "content_hash": "sha256:53258da0914d4ce37d515035ad120e3bd79bf756995e7cdac6fbe6a0e648b2b1",
+      "path": "artifacts/review/TYP-I004.md"
+    },
+    "review/TYP-I005": {
+      "artifact_id": "TYP-I005",
+      "artifact_kind": "review",
+      "content_hash": "sha256:25158c70abf42d0adce572699e2f1833a42acb99d8fdbd35c9c433dfaedbf1bb",
+      "path": "artifacts/review/TYP-I005.md"
+    },
+    "review/TYP-I006": {
+      "artifact_id": "TYP-I006",
+      "artifact_kind": "review",
+      "content_hash": "sha256:7d874fc1b6ca6c5b9c81e060952604338cdd2e9a7bea02df3ed5b883fc20a429",
+      "path": "artifacts/review/TYP-I006.md"
+    },
+    "review/TYP-I007": {
+      "artifact_id": "TYP-I007",
+      "artifact_kind": "review",
+      "content_hash": "sha256:cd1110673a21de3a4b11722e172b4988ab58b95ddb53b7870e4a795309847729",
+      "path": "artifacts/review/TYP-I007.md"
+    },
+    "review/TYP-I008": {
+      "artifact_id": "TYP-I008",
+      "artifact_kind": "review",
+      "content_hash": "sha256:4733e163231b063efaf9140fc3440b821013c19b9280a520549383de247a788c",
+      "path": "artifacts/review/TYP-I008.md"
+    },
+    "review/TYP-I009": {
+      "artifact_id": "TYP-I009",
+      "artifact_kind": "review",
+      "content_hash": "sha256:b3e484f6b3582d78c827d9bd3a1ad3f5850433500825a2e651ad3a1df83dd653",
+      "path": "artifacts/review/TYP-I009.md"
+    },
+    "review/TYP-I010": {
+      "artifact_id": "TYP-I010",
+      "artifact_kind": "review",
+      "content_hash": "sha256:e295d9ed1507c372833862be753e58663dcdfe9cdc4307f778c2412803bd0e34",
+      "path": "artifacts/review/TYP-I010.md"
+    },
+    "review/TYP-I011": {
+      "artifact_id": "TYP-I011",
+      "artifact_kind": "review",
+      "content_hash": "sha256:7d15c29f7de2c355dfb69bd8b5c526221fabac5ed61fd7d41224509246f63c66",
+      "path": "artifacts/review/TYP-I011.md"
+    },
+    "review/TYP-I012": {
+      "artifact_id": "TYP-I012",
+      "artifact_kind": "review",
+      "content_hash": "sha256:d063ccac645315f3e483eb33e9f0a6ed31188d64101c60992230370cefa536cf",
+      "path": "artifacts/review/TYP-I012.md"
+    }
+  }
+}

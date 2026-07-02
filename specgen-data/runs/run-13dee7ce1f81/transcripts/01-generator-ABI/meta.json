@@ -1,0 +1,13 @@
+{
+  "assigned_category_id": "ABI",
+  "duration": 413.520827,
+  "end_time": "2026-07-01T12:16:34.250334+00:00",
+  "fragment_allowlist": [],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "generator",
+  "start_time": "2026-07-01T12:09:40.729507+00:00",
+  "status": "completed",
+  "transcript_label": "01-generator-ABI"
+}

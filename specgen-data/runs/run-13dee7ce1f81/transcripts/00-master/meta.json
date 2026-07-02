@@ -1,0 +1,13 @@
+{
+  "assigned_category_id": null,
+  "duration": 811.360888,
+  "end_time": "2026-07-01T00:25:31.964678+00:00",
+  "fragment_allowlist": [],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "master",
+  "start_time": "2026-07-01T00:12:00.603790+00:00",
+  "status": "completed",
+  "transcript_label": "00-master"
+}

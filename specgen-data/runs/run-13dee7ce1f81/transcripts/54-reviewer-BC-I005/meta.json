@@ -1,0 +1,29 @@
+{
+  "assigned_category_id": null,
+  "duration": 836.54885,
+  "end_time": "2026-07-01T12:30:30.864502+00:00",
+  "fragment_allowlist": [
+    "BC167",
+    "BC168",
+    "BC169",
+    "BC22",
+    "BC24",
+    "BC25",
+    "BC26",
+    "BC28",
+    "BC29",
+    "BC30",
+    "BC91",
+    "BC93",
+    "BC94",
+    "BC96",
+    "BC97"
+  ],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "reviewer",
+  "start_time": "2026-07-01T12:16:34.315652+00:00",
+  "status": "completed",
+  "transcript_label": "54-reviewer-BC-I005"
+}

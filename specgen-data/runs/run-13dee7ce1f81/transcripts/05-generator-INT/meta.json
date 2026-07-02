@@ -1,0 +1,13 @@
+{
+  "assigned_category_id": "INT",
+  "duration": 3041.816749,
+  "end_time": "2026-07-01T01:16:13.821018+00:00",
+  "fragment_allowlist": [],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "generator",
+  "start_time": "2026-07-01T00:25:32.004269+00:00",
+  "status": "completed",
+  "transcript_label": "05-generator-INT"
+}

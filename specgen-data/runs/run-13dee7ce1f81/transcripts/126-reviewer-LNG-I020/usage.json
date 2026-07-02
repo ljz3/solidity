@@ -1,0 +1,11 @@
+{
+  "available": true,
+  "cached_input_tokens": 348032,
+  "input_tokens": 394434,
+  "missing_reason": null,
+  "model": null,
+  "output_tokens": 3737,
+  "reasoning_tokens": null,
+  "total_tokens": null,
+  "total_tokens_computed": false
+}

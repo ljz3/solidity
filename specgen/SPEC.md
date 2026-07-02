@@ -27,18 +27,22 @@ The current implementation is path-scoped:
 
 1. Python selects and hashes Solidity documentation paths.
 2. Python parses selected RST files into source fragments and ignored blocks.
-3. The master Codex agent receives selected repo-relative doc paths only.
-4. The master emits category definitions assigned by `doc_paths`.
-5. Python adds a synthetic `general` category over all selected docs.
-6. One generator runs per category.
-7. Generators may read their assigned raw documentation files from disk.
-8. Generators return claims and invariants in a batch.
-9. Python validates citations against selected/assigned docs and rejects ignored
-   example, tutorial, code, and literal ranges.
-10. Python deduplicates overlapping outputs and records provenance.
-11. Reviewers run per deduplicated invariant.
-12. A holistic arbiter finalizes invariant statuses.
-13. Runs persist JSON artifacts and a Markdown report under `.specgen-runs/`.
+3. The master Codex agent receives selected repo-relative doc paths and counts
+   only, not fragment text.
+4. The master uses Specgen MCP tools to create categories and assign temporary
+   fragment refs.
+5. `GEN` exists before categorization and is populated only by explicit master
+   assignment.
+6. Non-empty generator categories run in parallel.
+7. Generators read assigned fragments only through MCP.
+8. Agents submit claims, invariants, reviews, and holistic status through MCP.
+9. Python/MCP validates fragment-ID citations and rejects path/span/excerpt/
+   section citation fields.
+10. Reviewers run in parallel per generated invariant without generator-output
+    dedupe in this migration.
+11. A holistic arbiter finalizes invariant statuses through MCP.
+12. Runs persist `gateway-state.json`, Markdown artifacts, transcripts, usage,
+    and a Markdown report under `specgen-data/runs/<run_id>/`.
 
 The MCP-backed target flow replaces doc-path reads and source-span citations
 with fragment reads and fragment-ID citations.
@@ -76,8 +80,10 @@ Agents MUST NOT see:
 - ignored blocks;
 - source-document mappings.
 
-Submitted artifacts MUST cite MCP fragment IDs. Submitted artifacts MUST NOT
-cite source spans directly.
+Submitted artifacts MUST cite MCP fragment IDs through `fragment_ids`.
+Submitted artifacts MUST NOT cite source spans directly. Artifact submissions
+MUST reject path, span, excerpt, section, singular `fragment_id`, legacy
+`citations`, and `cited_fragment_ids` fields.
 
 Specgen MUST retain internal mappings from fragment IDs to source paths and line
 ranges for validation, audit output, reports, and hash mismatch detection.
@@ -86,12 +92,28 @@ ranges for validation, audit output, reports, and hash mismatch detection.
 
 No Codex session SHOULD read raw source documentation files directly.
 
-Specgen MUST configure a `PreToolUse` hook for live Codex sessions that blocks
-direct reads of raw documentation files where Codex exposes the attempted read.
-The hook response MUST steer the agent to use MCP-approved fragments instead.
-The hook MUST block reads under the selected Solidity documentation path set.
-The block response MUST include the MCP tool names `fragment.list` and
-`fragment.read` and MUST NOT include the requested file contents.
+Live Codex sessions MUST be launched with a stable stdio MCP server named
+`specgen` using the documented `[mcp_servers.specgen]` `config.toml` shape.
+The stdio server MUST be required for the session, MUST use role-specific
+`enabled_tools`, and MUST return role workflow guidance through MCP
+`instructions`.
+
+Live Codex sessions MUST run from a temporary per-session CWD with
+`--sandbox read-only`, inherit the operator's normal Codex config/model/auth,
+and MUST NOT use `--output-last-message`. Codex process success plus MCP state
+validation is authoritative; final assistant text has no artifact contract.
+
+Specgen MUST generate a `PreToolUse` command hook using the documented
+`hooks.json`/inline `[hooks]` shape and invoke Codex with
+`--dangerously-bypass-hook-trust` for the vetted generated hook. The hook MUST
+deny every non-`specgen` tool call, including filesystem tools, shell tools,
+and existing user-controlled MCP servers. Existing user MCP server definitions
+remain user controlled, but the hook denies their use during Specgen sessions.
+Where Codex exposes an attempted path read, the hook response MUST steer the
+agent to use MCP-approved fragments instead. The hook MUST block reads under the
+selected Solidity documentation path set. The block response MUST include the
+MCP tool names `fragment.list` and `fragment.read` and MUST NOT include the
+requested file contents.
 During Codex sessions, Specgen MUST NOT expose `specgen-data` runtime logs,
 transcripts, stdout/stderr captures, usage files, or run summaries through MCP
 tools, prompts, or filesystem/tool access. PreToolUse hooks MUST block Codex
@@ -100,8 +122,24 @@ reads of `specgen-data/runs/<run_id>/` paths.
 The hook is a steering and audit guardrail. It is not a complete security
 boundary.
 
-All live Codex prompts SHOULD instruct agents that source documentation outside
-MCP-provided fragments is unavailable and MUST NOT be used as evidence.
+Opening prompts MUST stay tiny. The master prompt MAY include only the original
+`--doc` patterns plus selected repo-relative doc paths and counts. Generator,
+reviewer, and holistic prompts MUST NOT embed fragment text or downstream
+artifact context; they MUST direct agents to use `session.context` and the
+role-appropriate MCP tools.
+
+Production runs MUST launch real Codex sessions by default. The default CLI run
+path MUST NOT use a fake, mock, deterministic, or stubbed Codex implementation.
+Tests MUST use fake or mock Codex clients and MUST NOT launch live Codex
+sessions. Fake or mock Codex clients MUST be available only through explicitly
+test-only injection points, and MUST be opt-in from the test harness.
+
+Specgen MUST NOT expose its own model-selection setting, CLI option,
+configuration key, or public run parameter. Model selection MUST be delegated to
+the operator's normal Codex CLI configuration and environment. Specgen MAY
+record model names reported by the Codex runtime for transcript metadata and
+token usage accounting, but those recorded names MUST NOT imply that Specgen
+selected the model.
 
 ## 7. Master Categorization
 
@@ -117,7 +155,9 @@ master with temporary master-only handles, such as `U1` and `U2`.
 Temporary handles MUST NOT appear in generator, reviewer, holistic, final, or
 persisted user-facing artifacts.
 
-Every approved fragment MUST be assigned to at least one category.
+Every approved fragment MUST be assigned to exactly one category total,
+including `GEN` when appropriate. Empty master-created categories are allowed
+and skipped for generation.
 
 ## 8. Category and Fragment IDs
 
@@ -144,8 +184,9 @@ GEN1
 MCP MUST assign the numeric suffix when fragments are assigned to a category.
 Numbers MUST start at `1` per category and increment without gaps.
 
-Fragments assigned to ordinary categories MAY also be assigned to `GEN` when
-they support general or cross-category invariants.
+Fragments assigned to ordinary categories MUST NOT also be assigned to `GEN`.
+Any attempt to assign a fragment that is already assigned to any category MUST
+be rejected atomically.
 
 ## 9. MCP API
 
@@ -157,6 +198,10 @@ A reviewer session MUST have an explicit allowlist of cited fragment IDs for the
 invariant under review. A holistic session MUST have an explicit allowlist of
 fragments permitted for final arbitration. MCP visibility checks MUST derive
 from the session role and its assigned category or allowlist.
+
+Transcript labels MUST be used as MCP `session_id` values. MCP MUST expose
+`session.context` for role, task, category, invariant, allowlist, and artifact
+reference metadata.
 
 Tool parameters are shown as JSON because MCP tool arguments are JSON objects.
 AI-facing tool result content returned by MCP tools MUST be serialized as
@@ -220,7 +265,7 @@ to any requested category and allowed for the current session:
 ref_type: final
 fragments[2]{category_id,fragment_id,text}:
   ABI,ABI1,Static values must be encoded in-place.
-  GEN,GEN1,Static values must be encoded in-place.
+  GEN,GEN1,General rule applies to multiple invariants.
 ```
 
 `fragment.list` responses MUST include `ref_type`. `ref_type` MUST be
@@ -229,9 +274,9 @@ that contain final fragment IDs. Temporary responses MUST include `ref` and MUST
 NOT include `fragment_id`. Final responses MUST include `fragment_id` and MUST
 NOT include `ref`.
 
-The response MUST contain one row per visible category assignment. If the same
-approved source fragment is assigned to multiple requested categories, MCP MUST
-return one row for each matching `category_id` and `fragment_id`.
+The response MUST contain one row per visible category assignment. Because
+category assignment is exclusive, each approved source fragment can appear in at
+most one final row.
 
 `fragment.list` output ordering MUST be deterministic. When `category_ids` is
 supplied, rows MUST be grouped in the order of the requested `category_ids`, then
@@ -296,6 +341,7 @@ Validation:
 - `fragment_refs` MUST be a non-empty array.
 - every ref MUST identify an approved unhidden fragment.
 - duplicate assignment to the same category MUST be rejected.
+- assignment of a ref already assigned to any category MUST be rejected.
 - `category.assign_fragments` MUST be atomic.
 - fragment IDs MUST be assigned in the order of `fragment_refs`.
 - a failed request MUST NOT mutate category state.
@@ -398,14 +444,26 @@ The target pipeline is:
 8. Generators read assigned fragments and submit generator batches through
    `artifact.submit`.
 9. Python/MCP validates and stores generator batches.
-10. Python deduplicates generated claims/invariants using fragment IDs and
-    normalized content.
-11. Reviewers receive only fragments cited by the invariant under review.
+10. Python builds invariant review tasks directly from stored generator
+    artifacts without deduplicating generator output in this migration.
+11. All reviewer sessions run in parallel with unlimited fanout. Each reviewer
+    receives context only through MCP session descriptors and reads only
+    allowlisted fragments/artifacts through MCP.
 12. Reviewers submit reviews through `artifact.submit`.
-13. The holistic arbiter receives the final review context and MCP-permitted
-    fragments.
-14. Final corpus and report generation resolve fragment IDs to internal source
-    mappings for audit output.
+13. The holistic arbiter receives final context only through MCP session
+    descriptors and MCP-permitted fragments/artifacts.
+14. Final report generation resolves fragment IDs to internal source mappings
+    for human audit output.
+
+Generator phases and reviewer phases MUST launch all sessions in the phase in
+parallel with unlimited fanout. If any session in a parallel phase fails, the
+phase MUST continue draining all already-started sessions and then fail. Specgen
+MUST NOT impose a hard session timeout, automatic retry, concurrency-limit
+option, model-selection option, retry option, or timeout option.
+
+In production, all Codex session starts in this flow MUST be live Codex runtime
+invocations. Test fakes MUST NOT be the default implementation of any production
+pipeline step.
 
 ## 11. Runtime Logging and Transcripts
 
@@ -440,9 +498,9 @@ metadata, but MUST NOT be the primary transcript directory name.
 
 Transcript ordinals MUST be assigned from the deterministic pipeline schedule
 before session launch. Generator labels MUST sort by `category_id`. Reviewer
-labels MUST sort by final invariant ID. Retry labels MUST append `-retry-N`
-without changing the original label. Resume MUST reuse existing labels and
-allocate only missing labels from the same schedule.
+labels MUST sort by final invariant ID. Resume MUST reuse existing labels and
+allocate only missing labels from the same schedule. Specgen MUST NOT perform
+automatic retry.
 
 Each transcript directory MUST contain:
 
@@ -524,6 +582,12 @@ sessions.
 
 ## 12. Storage and Resume
 
+Each run directory MUST contain `gateway-state.json`. The gateway state MUST
+store approved fragments, source hashes, ignored blocks, categories,
+assignments, MCP session descriptors, receipts, and artifact references.
+Snapshot writes MUST be atomic and protected by a file lock so multiple stdio
+MCP server processes can safely update the same run state.
+
 Submitted durable artifacts MUST be stored as Markdown files with exactly one
 canonical fenced `specgen-data` JSON block.
 
@@ -538,7 +602,11 @@ The Markdown store MUST support:
 Artifact submission MUST be idempotent for identical content and MUST reject
 conflicting resubmission.
 
-Backward compatibility with old JSON run directories is not required.
+`specgen resume <run_dir>` MUST continue the run from durable MCP state,
+reuse valid stored artifacts, and rerun only missing work. If a Codex process
+fails after submitting a valid artifact, the current phase MUST fail, but resume
+MUST treat that artifact as complete. Backward compatibility with old JSON run
+directories is not required.
 
 ## 13. Coverage and CI
 
@@ -564,7 +632,10 @@ CI MUST run on pull requests touching `specgen/**` or
 `test/scripts/test_specgen*.py`, install test requirements, and run the
 canonical test command.
 
-Tests MUST NOT require live Codex or network access.
+Tests MUST NOT require or launch live Codex sessions or network access. Tests
+that exercise pipeline behavior MUST use fake Codex clients. Those fakes MUST be
+explicitly injected or enabled by test-only code. The production CLI MUST NOT
+expose a fake-Codex mode.
 
 ## 14. Required Tests
 
@@ -573,8 +644,11 @@ Tests MUST cover:
 - MCP JSON-RPC initialize, initialized notification, tools/list, tools/call,
   unknown method/tool, malformed JSON-RPC, invalid params, and tool success and
   failure response shapes, including TOON AI-facing content;
+- MCP stdio state load/save, file locking, session descriptors,
+  `session.context`, role-specific tool visibility, and role instructions;
 - master fragment listing, reserved `GEN`, category creation, temporary refs,
-  assignment, duplicate prefix rejection, invalid prefix rejection,
+  assignment, exclusive total assignment including explicit `GEN`, empty
+  categories, duplicate prefix rejection, invalid prefix rejection,
   auto-increment IDs, and all-fragments-assigned validation;
 - `fragment.list` with omitted `category_ids`, one category ID, multiple
   category IDs, unknown category IDs, unauthorized category IDs, duplicate
@@ -583,6 +657,8 @@ Tests MUST cover:
 - fragment visibility rules proving agents see only IDs and text;
 - hidden ignored blocks;
 - hook policy behavior for blocked raw doc reads and steering messages;
+- hook policy behavior proving only Specgen MCP tools are allowed and
+  filesystem, shell, and non-Specgen MCP tools are denied;
 - hook policy behavior proving live Codex sessions cannot read
   `specgen-data/runs/<run_id>/` logs, transcripts, usage files, or run summaries;
 - `artifact.submit` schema failures, invalid fragment IDs, disallowed fragment
@@ -590,15 +666,25 @@ Tests MUST cover:
   writes;
 - Markdown store extraction, malformed/missing/duplicate/non-object data blocks,
   index updates, and resume reads;
+- live command construction using `--sandbox read-only`, stable
+  `[mcp_servers.specgen]` config, generated `PreToolUse` hooks,
+  `--dangerously-bypass-hook-trust`, role-specific enabled tools, and no
+  `--output-last-message`;
 - pipeline success paths for master, generator, reviewer, and holistic stages
-  using fakes;
+  using fake Codex clients;
+- parallel generator/reviewer drain-then-fail behavior, no automatic retry,
+  artifact-wins-on-resume, and resume continuing missing work;
+- production pipeline defaults that use the real Codex client path rather than
+  fake Codex, with tests using explicitly injected fake Codex clients;
+- CLI behavior proving there is no Specgen-owned model-selection option or
+  run parameter, while preserving model recording for usage accounting;
 - structured logging for every completed, failed, and skipped pipeline step;
 - Codex session start and end logging for master, generator, reviewer, and
   holistic sessions;
 - transcript directory creation under `specgen-data/runs/<run_id>/transcripts/`
   with deterministic human-readable labels rather than opaque session IDs;
 - transcript label ordering across master, generators, reviewers, holistic
-  sessions, retries, skipped sessions, and resume;
+  sessions, skipped sessions, and resume;
 - programmatic transcript, stdout, stderr, metadata, and session usage file
   creation without asking Codex sessions to generate those artifacts;
 - `events.jsonl` and `transcript.jsonl` record envelopes, monotonic `seq`
@@ -612,7 +698,7 @@ Tests MUST cover:
   artifact failures;
 - resumable failures at each stage;
 - invalid receipts, missing stored artifacts, hash mismatches, failed Codex
-  subprocesses, missing output, invalid JSON, and MCP submission failures;
+  subprocesses, and MCP submission failures;
 - existing parser, model, pipeline, CLI, doctor, git, progress, report, and store
   branches until 100% line and branch coverage is achieved.
 
@@ -628,12 +714,19 @@ The implementation satisfies this specification when:
 - ignored blocks are hidden from agents.
 - master categorization is represented through MCP state rather than a final
   master-emitted category-plan JSON artifact.
-- `GEN` exists and supports general or cross-category invariants.
+- `GEN` exists, is populated only by explicit master assignment, and category
+  assignment is exclusive across all categories.
 - artifact submission validates and persists artifacts programmatically.
+- final reports include a human audit map from final fragment IDs to source
+  paths and line ranges.
 - every pipeline step, Codex session start, Codex session end, and error is
   logged with structured durable records.
 - Codex session transcripts are stored under deterministic human-readable labels
   in `specgen-data` and are not printed by default.
+- production CLI runs launch real Codex sessions by default, and fake Codex
+  clients are used by tests through explicit test-only injection.
+- Specgen does not expose a model-selection option, configuration key, or run
+  parameter; model selection remains delegated to Codex CLI configuration.
 - per-session token usage is recorded with the model, and a final token usage
   summary grouped by model is printed at the end of the run.
 - `events.jsonl`, `transcript.jsonl`, `usage.json`, and `usage_by_model.json`

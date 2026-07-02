@@ -1,0 +1,15 @@
+{
+  "assigned_category_id": null,
+  "duration": 522.451615,
+  "end_time": "2026-07-01T13:42:57.341602+00:00",
+  "fragment_allowlist": [
+    "LNG105"
+  ],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "reviewer",
+  "start_time": "2026-07-01T13:34:14.889987+00:00",
+  "status": "completed",
+  "transcript_label": "113-reviewer-LNG-I007"
+}

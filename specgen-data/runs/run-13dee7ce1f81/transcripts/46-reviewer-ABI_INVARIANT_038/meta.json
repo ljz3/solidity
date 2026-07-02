@@ -1,0 +1,15 @@
+{
+  "assigned_category_id": null,
+  "duration": 217.357265,
+  "end_time": "2026-07-01T12:20:11.669394+00:00",
+  "fragment_allowlist": [
+    "ABI187"
+  ],
+  "internal_codex_session_id": null,
+  "model": "codex-cli",
+  "run_id": "run-13dee7ce1f81",
+  "session_role": "reviewer",
+  "start_time": "2026-07-01T12:16:34.312129+00:00",
+  "status": "completed",
+  "transcript_label": "46-reviewer-ABI_INVARIANT_038"
+}
