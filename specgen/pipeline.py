@@ -298,6 +298,7 @@ def _run_live_pipeline(
                 context={
                     "invariant_id": invariant_id,
                     "claim_id": context.get("claim_id"),
+                    "generator_artifact_kind": "generator_batch",
                     "generator_artifact_id": context.get("category_id"),
                     "artifact_kind": "review",
                     "artifact_id": invariant_id,
@@ -598,7 +599,7 @@ def _generator_prompt(category_name: str, category_id: str) -> str:
 def _review_prompt(invariant_id: str) -> str:
     return (
         f"You are the specgen reviewer for invariant {invariant_id}. "
-        "Use only the specgen MCP server. Call session.context, artifact.get, and fragment.list/read, then submit one review artifact through artifact.submit. "
+        "Use only the specgen MCP server. Call session.context, artifact.get with {}, and fragment.list/read, then submit one review artifact through artifact.submit. "
         "Use top-level artifact.submit arguments artifact_kind and artifact. "
         "Final text is ignored."
     )

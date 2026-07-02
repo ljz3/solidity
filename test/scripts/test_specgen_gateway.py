@@ -192,6 +192,10 @@ Literal intro::
         self.assertEqual(state.submit_artifact(generator, {"artifact_kind": "generator_batch", "artifact": artifact})["content_hash"], receipt["content_hash"])
         got = state.get_artifact(generator, {"artifact_kind": "generator_batch", "artifact_id": "ABI"})
         self.assertEqual(got["artifact"]["category_id"], "ABI")
+        reviewer = state.session("reviewer", fragment_allowlist=["ABI1"], context={"generator_artifact_id": "ABI"})
+        self.assertEqual(state.get_artifact(reviewer, {})["artifact"]["category_id"], "ABI")
+        with self.assertRaises(ValidationError):
+            state.get_artifact(state.session("reviewer", fragment_allowlist=["ABI1"]), {})
         bads = [
             {"category_id": "GEN", "claims": [], "invariants": []},
             {"category_id": "ABI", "claims": [{"claim_id": "C1", "fragment_ids": ["BAD1"]}], "invariants": [{"claim_id": "C1", "fragment_ids": ["BAD1"]}]},
@@ -223,13 +227,35 @@ Literal intro::
         self.assertNotIn("artifact.submit", [tool["name"] for tool in tools["result"]["tools"]])
         tools_with_cursor = json.loads(server.handle('{"jsonrpc":"2.0","id":22,"method":"tools/list","params":{"cursor":null,"_meta":{}}}'))
         self.assertIn("session.context", [tool["name"] for tool in tools_with_cursor["result"]["tools"]])
-        generator_server = SpecgenMCPServer(state, state.session("generator", category_id="ABI"))
+        generator = state.session("generator", category_id="ABI")
+        generator_server = SpecgenMCPServer(state, generator)
         generator_tools = json.loads(generator_server.handle('{"jsonrpc":"2.0","id":23,"method":"tools/list","params":{}}'))
         submit_tool = next(tool for tool in generator_tools["result"]["tools"] if tool["name"] == "artifact.submit")
         self.assertEqual(submit_tool["inputSchema"]["required"], ["artifact_kind", "artifact"])
         self.assertFalse(submit_tool["inputSchema"]["additionalProperties"])
         self.assertEqual(submit_tool["inputSchema"]["properties"]["artifact_kind"]["enum"], ["generator_batch"])
         self.assertIn("claim_id", json.dumps(submit_tool["inputSchema"]["properties"]["artifact"]))
+        state.submit_artifact(
+            generator,
+            {
+                "artifact_kind": "generator_batch",
+                "artifact": {
+                    "category_id": "ABI",
+                    "claims": [{"claim_id": "C", "fragment_ids": ["ABI1"]}],
+                    "invariants": [{"invariant_id": "I", "claim_id": "C", "fragment_ids": ["ABI1"]}],
+                },
+            },
+        )
+        reviewer_server = SpecgenMCPServer(state, state.session("reviewer", fragment_allowlist=["ABI1"], context={"generator_artifact_id": "ABI"}))
+        reviewer_tools = json.loads(reviewer_server.handle('{"jsonrpc":"2.0","id":24,"method":"tools/list","params":{}}'))
+        get_tool = next(tool for tool in reviewer_tools["result"]["tools"] if tool["name"] == "artifact.get")
+        self.assertNotIn("required", get_tool["inputSchema"])
+        self.assertEqual(get_tool["inputSchema"]["properties"]["artifact_kind"]["enum"], ["generator_batch"])
+        default_artifact = json.loads(
+            reviewer_server.handle('{"jsonrpc":"2.0","id":25,"method":"tools/call","params":{"name":"artifact.get","arguments":{}}}')
+        )
+        self.assertFalse(default_artifact["result"]["isError"])
+        self.assertIn("artifact_id: ABI", default_artifact["result"]["content"][0]["text"])
         call = json.loads(
             generator_server.handle(
                 '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fragment.read","arguments":{"fragment_id":"ABI1"}}}'

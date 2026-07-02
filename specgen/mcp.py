@@ -201,18 +201,27 @@ def _input_schema_for(name: str, session: MCPSession) -> dict[str, Any]:
                 "fragment_refs": {"type": "array", "items": {"type": "string"}},
             },
         },
-        "artifact.get": {
-            "type": "object",
-            "additionalProperties": False,
-            "required": ["artifact_kind", "artifact_id"],
-            "properties": {
-                "artifact_kind": {"type": "string"},
-                "artifact_id": {"type": "string"},
-            },
-        },
+        "artifact.get": _artifact_get_schema(session),
         "artifact.submit": _artifact_submit_schema(session),
     }
     return schemas.get(name, empty)
+
+
+def _artifact_get_schema(session: MCPSession) -> dict[str, Any]:
+    schema: dict[str, Any] = {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "artifact_kind": {"type": "string"},
+            "artifact_id": {"type": "string"},
+        },
+    }
+    if session.role == "reviewer":
+        schema["description"] = "Call with {} to read the generator_batch named by session.context."
+        schema["properties"]["artifact_kind"] = {"type": "string", "enum": ["generator_batch"]}
+    else:
+        schema["required"] = ["artifact_kind", "artifact_id"]
+    return schema
 
 
 def _artifact_submit_schema(session: MCPSession) -> dict[str, Any]:
@@ -262,7 +271,7 @@ def _instructions_for(session: MCPSession) -> str:
     if session.role == "reviewer":
         return (
             common
-            + " Review only the invariant named in session.context. Call artifact.submit with artifact_kind review and artifact {invariant_id, status, rationale, fragment_ids}. If submit returns an error, fix the tool arguments and submit again."
+            + " Review only the invariant named in session.context. Call artifact.get with {} to read the stored generator batch for this invariant. Call artifact.submit with artifact_kind review and artifact {invariant_id, status, rationale, fragment_ids}. If submit returns an error, fix the tool arguments and submit again."
         )
     if session.role == "holistic":
         return (

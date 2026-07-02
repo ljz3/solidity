@@ -261,11 +261,16 @@ class GatewayState:
             ]
         )
 
-    def get_artifact(self, session: MCPSession, params: Mapping[str, Any]) -> Mapping[str, Any]:
-        del session
-        _validate_object(params, {"artifact_kind", "artifact_id"}, {"artifact_kind", "artifact_id"})
-        kind = params["artifact_kind"]
-        artifact_id = params["artifact_id"]
+    def get_artifact(self, session: MCPSession, params: Mapping[str, Any] | None) -> Mapping[str, Any]:
+        params = {} if params is None else params
+        if not isinstance(params, Mapping):
+            _validate_object(params, {"artifact_kind", "artifact_id"}, {"artifact_kind", "artifact_id"})
+        if params:
+            _validate_object(params, {"artifact_kind", "artifact_id"}, {"artifact_kind", "artifact_id"})
+            kind = params["artifact_kind"]
+            artifact_id = params["artifact_id"]
+        else:
+            kind, artifact_id = _default_artifact_ref(session)
         if not isinstance(kind, str) or not isinstance(artifact_id, str) or not kind or not artifact_id:
             raise ValidationError("artifact kind and id must be non-empty strings")
         key = (kind, artifact_id)
@@ -547,6 +552,16 @@ def _validate_object(params: Mapping[str, Any], allowed: set[str], required: set
         raise ValidationError("missing required parameter", fields=sorted(missing))
     if any(value is None for value in params.values()):
         raise ValidationError("null parameter values are not allowed")
+
+
+def _default_artifact_ref(session: MCPSession) -> tuple[str, str]:
+    if session.role != "reviewer":
+        raise ValidationError("artifact.get requires artifact_kind and artifact_id", error_code="INVALID_PARAMS")
+    kind = session.context.get("generator_artifact_kind", "generator_batch")
+    artifact_id = session.context.get("generator_artifact_id")
+    if not isinstance(kind, str) or not isinstance(artifact_id, str) or not kind or not artifact_id:
+        raise ValidationError("reviewer session is missing generator artifact metadata", error_code="MISSING_CONTEXT")
+    return kind, artifact_id
 
 
 def _extract_fragment_ids(value: Any) -> set[str]:
